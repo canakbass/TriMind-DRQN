@@ -1,4 +1,7 @@
-"""DRQN: kodlayıcı -> LSTM -> Q başı; dizi tekrar belleği (saklanan gizli durum + ısınma)."""
+"""DRQN: kodlayıcı -> LSTM -> Q başı; dizi tekrar belleği (saklanan gizli durum + ısınma).
+
+Isınma (burn-in) yalnız bölüm ortasından başlayan dizilerde kayıptan düşülür: orada saklanan LSTM durumu eskimiş olabilir.
+Bölüm başından başlayan dizide durum zaten kesin sıfırdır; ilk adımlar da kayba girer (yoksa hiç öğrenilmezler)."""
 import numpy as np
 import torch
 import torch.nn as nn
@@ -35,10 +38,11 @@ class SeqReplay:
         self.mask = np.zeros((cap, L), np.float32)
         self.h0 = np.zeros((cap, hid), np.float32)
         self.c0 = np.zeros((cap, hid), np.float32)
+        self.bas = np.zeros(cap, np.float32)      # 1: dizi bölümün ilk adımından başlıyor
         self.i = 0; self.size = 0
         self.rng = np.random.default_rng(seed)
 
-    def add(self, obs, act, rew, done, h0, c0, next_obs, drop_last=False):
+    def add(self, obs, act, rew, done, h0, c0, next_obs, drop_last=False, bas=False):
         n = len(act); j = self.i
         self.obs[j] = 0; self.act[j] = 0; self.rew[j] = 0; self.done[j] = 0; self.mask[j] = 0
         self.obs[j, :n] = obs
@@ -46,14 +50,14 @@ class SeqReplay:
         self.act[j, :n] = act; self.rew[j, :n] = rew; self.done[j, :n] = done; self.mask[j, :n] = 1
         if drop_last:
             self.mask[j, n - 1] = 0
-        self.h0[j] = h0; self.c0[j] = c0
+        self.h0[j] = h0; self.c0[j] = c0; self.bas[j] = float(bas)
         self.i = (j + 1) % self.cap; self.size = min(self.size + 1, self.cap)
 
     def sample(self, B):
         k = self.rng.integers(0, self.size, B)
         t = torch.from_numpy
         return (t(self.obs[k]), t(self.act[k]), t(self.rew[k]), t(self.done[k]), t(self.mask[k]),
-                t(self.h0[k])[None], t(self.c0[k])[None])
+                t(self.h0[k])[None], t(self.c0[k])[None], t(self.bas[k]))
 
 
 class EpisodeChunker:
@@ -63,6 +67,7 @@ class EpisodeChunker:
         self.n, self.L, self.stride = n_envs, L, stride
         self.tr = [dict(o=[], a=[], r=[], d=[], h=[], c=[]) for _ in range(n_envs)]
         self.cs = [0] * n_envs
+        self.bas = [True] * n_envs                # sıradaki dizi bölüm başından mı başlıyor
 
     def push(self, replay, obs, act, rew, done, h, c, next_obs, term=None):
         """obs: adımdan önceki gözlem; h,c: o gözlem işlenmeden önceki LSTM durumu.
@@ -80,11 +85,12 @@ class EpisodeChunker:
                     nxt = T["o"][end] if end < n else None
                     mask_last = end == n and not term[e]     # kesme: son adımın hedefi bilinmiyor
                     replay.add(np.stack(T["o"][s:end]), T["a"][s:end], T["r"][s:end], T["d"][s:end],
-                               T["h"][s], T["c"][s], nxt, drop_last=mask_last)
+                               T["h"][s], T["c"][s], nxt, drop_last=mask_last, bas=self.bas[e])
+                    self.bas[e] = False
                     if end == n:
                         break
                     s += self.stride
-                self.tr[e] = dict(o=[], a=[], r=[], d=[], h=[], c=[]); self.cs[e] = 0
+                self.tr[e] = dict(o=[], a=[], r=[], d=[], h=[], c=[]); self.cs[e] = 0; self.bas[e] = True
             else:
                 n = len(T["a"]); s = self.cs[e]
                 # dizinin önyükleme gözlemi (o_{s+L}) bir sonraki adımda gelir
@@ -92,7 +98,8 @@ class EpisodeChunker:
                     end = s + self.L
                     nxt = T["o"][end] if end < n else next_obs[e]
                     replay.add(np.stack(T["o"][s:end]), T["a"][s:end], T["r"][s:end], T["d"][s:end],
-                               T["h"][s], T["c"][s], nxt)
+                               T["h"][s], T["c"][s], nxt, bas=self.bas[e])
+                    self.bas[e] = False
                     self.cs[e] = s + self.stride
                     # artık gerekmeyen baştaki adımları at
                     cut = self.cs[e]
@@ -102,21 +109,26 @@ class EpisodeChunker:
                         self.cs[e] = 0
 
 
+def _ileri(net, o, h0, c0, bas, burn):
+    """Bütün dizinin Q'su. Bölüm ortasından başlayan dizilerde gradyan ısınma adımlarına geri akmaz."""
+    if burn <= 0:
+        return net(o, (h0, c0))[0]
+    q1, (h, c) = net(o[:, :burn], (h0, c0))
+    b = bas[None, :, None]
+    q2, _ = net(o[:, burn:], (b * h + (1 - b) * h.detach(), b * c + (1 - b) * c.detach()))
+    return torch.cat([q1, q2], 1)
+
+
 def td_loss(online, target, batch, gamma, burn):
-    o, a, r, d, m, h0, c0 = batch
+    o, a, r, d, m, h0, c0, bas = batch
+    q = _ileri(online, o, h0, c0, bas, burn)                 # (B, L+1, A)
+    m = m.clone()
+    m[:, :burn] *= bas[:, None]
+    q_sa = q[:, :-1].gather(-1, a[..., None])[..., 0]
     with torch.no_grad():
-        if burn > 0:
-            _, hc_on = online(o[:, :burn], (h0, c0))
-            _, hc_tg = target(o[:, :burn], (h0, c0))
-        else:
-            hc_on = hc_tg = (h0, c0)
-        q_t, _ = target(o[:, burn:], hc_tg)
-    q, _ = online(o[:, burn:], hc_on)                       # (B, L+1-burn, A)
-    a_, r_, d_, m_ = a[:, burn:], r[:, burn:], d[:, burn:], m[:, burn:]
-    q_sa = q[:, :-1].gather(-1, a_[..., None])[..., 0]
-    with torch.no_grad():
-        a_star = q[:, 1:].argmax(-1, keepdim=True)        # Double DQN
-        q_next = q_t[:, 1:].gather(-1, a_star)[..., 0]
-        y = r_ + gamma * (1 - d_) * q_next
+        q_t = _ileri(target, o, h0, c0, bas, burn)
+        a_star = q[:, 1:].argmax(-1, keepdim=True)          # Double DQN
+        y = r + gamma * (1 - d) * q_t[:, 1:].gather(-1, a_star)[..., 0]
     err = nn.functional.smooth_l1_loss(q_sa, y, reduction="none")
-    return (err * m_).sum() / m_.sum().clamp(min=1), q_sa.detach()
+    n = m.sum().clamp(min=1)
+    return (err * m).sum() / n, ((q_sa.detach() * m).sum() / n)

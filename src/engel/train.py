@@ -1,59 +1,24 @@
-"""Tek bir DRQN ajanı eğit: python -m engel.train --profile dengeli --seed 0 --steps 2000000 --out out/dengeli_s0"""
+"""Tek bir DRQN ajanı eğit: python -m engel.train --profile dengeli --seed 0 --out out/pist/dengeli_s0"""
 import argparse, json, os, time
 from collections import deque
 import numpy as np
 import torch
 
-from .sim import PROFILES
-from .envs import make_env, ENV_KINDS
+from .degerlendir import bolumleri_oyna, DOGRULAMA0
+from .politika import EnsemblePolicy, NumpyDRQN
+from .sim import PROFILES, ENV_KINDS, ARACLAR, make_env
 from dataclasses import asdict
 from .drqn import DRQN, SeqReplay, EpisodeChunker, td_loss
-
-
-def evaluate(model, profile, env_kind="pist", n_episodes=200, seed=12345, n_envs=50, randomize=True):
-    """Açgözlü politika; sabit tohumlu test bölümleri (eğitimden ayrı). Pistte test hep pistin başından."""
-    env = make_env(env_kind, n_envs, profile, seed, test=True, randomize=randomize)
-    prog = []
-    obs = env.reset(); hc = model.zero_state(n_envs)
-    res = dict(success=0, collision=0, timeout=0, steps_success=[])
-    finished = 0
-    started = n_envs
-    active = np.ones(n_envs, bool)
-    with torch.no_grad():
-        while finished < n_episodes:
-            q, hc = model(torch.from_numpy(obs)[:, None], hc)
-            a = q[:, 0].argmax(-1).numpy()
-            obs, _, done, info = env.step(a)
-            for e in np.flatnonzero(done):
-                if not active[e]:
-                    continue
-                finished += 1
-                prog.append(float(info.get("progress", np.ones(n_envs))[e]))
-                if info["success"][e]:
-                    res["success"] += 1; res["steps_success"].append(int(info["steps"][e]))
-                elif info["collision"][e]:
-                    res["collision"] += 1
-                else:
-                    res["timeout"] += 1
-                if started >= n_episodes:
-                    active[e] = False
-                else:
-                    started += 1
-            if done.any():
-                m = torch.from_numpy(1.0 - done.astype(np.float32))[None, :, None]
-                hc = (hc[0] * m, hc[1] * m)
-    n = res["success"] + res["collision"] + res["timeout"]
-    return dict(episodes=n, success_rate=res["success"] / n, collision_rate=res["collision"] / n,
-                timeout_rate=res["timeout"] / n, mean_progress=float(np.mean(prog)),
-                mean_steps_success=float(np.mean(res["steps_success"])) if res["steps_success"] else None)
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--env", default="pist", choices=ENV_KINDS)
+    p.add_argument("--arac", default="yuvarlak11", choices=list(ARACLAR))
+    p.add_argument("--imu-kapali", action="store_true", help="yalnız ultrasonik (IMU kanalları sabit)")
     p.add_argument("--profile", default="dengeli", choices=list(PROFILES))
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--steps", type=int, default=2_000_000, help="toplam ortam geçişi")
+    p.add_argument("--steps", type=int, default=5_000_000, help="toplam ortam geçişi")
     p.add_argument("--n-envs", type=int, default=64)
     p.add_argument("--lr", type=float, default=2e-3)
     p.add_argument("--gamma", type=float, default=0.97)
@@ -70,7 +35,7 @@ def main():
     p.add_argument("--eps-end", type=float, default=0.05)
     p.add_argument("--eps-frac", type=float, default=0.3)
     p.add_argument("--log-every", type=int, default=50_000)
-    p.add_argument("--eval-episodes", type=int, default=200)
+    p.add_argument("--dogrulama-bolum", type=int, default=300, help="eğitim sonunda doğrulama pistlerinde (2.000.000+) ölçüm")
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--out", default="out/run")
     a = p.parse_args()
@@ -79,7 +44,8 @@ def main():
         torch.set_num_threads(a.threads)
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     os.makedirs(a.out, exist_ok=True)
-    env = make_env(a.env, a.n_envs, a.profile, a.seed)
+    ek = dict(imu_kapali=a.imu_kapali)
+    env = make_env(a.env, a.n_envs, a.profile, a.seed, arac=a.arac, **ek)
     json.dump(dict(args=vars(a), sim=asdict(env.c), reward=asdict(env.r)), open(f"{a.out}/config.json", "w"), indent=1)
     online, target = DRQN(hid=a.hid), DRQN(hid=a.hid)
     target.load_state_dict(online.state_dict())
@@ -118,7 +84,7 @@ def main():
             loss, qsa = td_loss(online, target, replay.sample(a.batch), a.gamma, a.burn)
             opt.zero_grad(); loss.backward()
             torch.nn.utils.clip_grad_norm_(online.parameters(), 10.0); opt.step()
-            n_upd += 1; losses.append(loss.item()); qs.append(qsa.mean().item())
+            n_upd += 1; losses.append(loss.item()); qs.append(qsa.item())
             if n_upd % a.target_every == 0:
                 target.load_state_dict(online.state_dict())
 
@@ -135,10 +101,14 @@ def main():
             losses, qs = [], []
 
     torch.save(online.state_dict(), f"{a.out}/model.pt")
-    ev = evaluate(online, a.profile, a.env, a.eval_episodes)
-    ev["train_seconds"] = time.time() - t0
-    json.dump(ev, open(f"{a.out}/eval.json", "w"), indent=1)
-    print("TEST:", json.dumps(ev), flush=True)
+    np.savez(f"{a.out}/model.npz", **{k: v.numpy() for k, v in online.state_dict().items()})
+    sure = time.time() - t0
+    pol = EnsemblePolicy([NumpyDRQN.load(f"{a.out}/model.npz")], [a.profile], a.profile)
+    r = bolumleri_oyna(pol, range(DOGRULAMA0, DOGRULAMA0 + a.dogrulama_bolum), a.env, a.arac, **ek)
+    ev = dict(bolum=a.dogrulama_bolum, basari=float((r["sonuc"] == 0).mean()), carpisma=float((r["sonuc"] == 1).mean()),
+              sure_doldu=float((r["sonuc"] == 2).mean()), ilerleme=float(r["ilerleme"].mean()), egitim_saniye=sure)
+    json.dump(ev, open(f"{a.out}/dogrulama.json", "w"), indent=1)
+    print(f"DOGRULAMA {a.out}:", json.dumps(ev), flush=True)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,15 @@
 """Torch'suz politika katmanı: simülasyon değerlendirmesi, video ve gerçek robot aynı kodu kullanır.
 
 - NumpyDRQN       : PyTorch DRQN ağırlıklarıyla (npz) birebir aynı ileri geçiş (kodlayıcı -> LSTM -> Q başı)
-- combine         : rapordaki üç birleştirme yöntemi (+ "_norm" varyantları)
+- combine         : rapordaki üç birleştirme yöntemi (+ "_norm" varyantları) ve ek karşılaştırmalar:
+                    dinamik_suzgec (kapı son 3 okumanın en küçüğüne bakar), kapi_ikili (yalnız agresif + konservatif)
 - EnsemblePolicy  : adım adım çalışan topluluk; robotta her sensör paketinde bir kez çağrılır
 - normalize_raw   : fiziksel birimlerdeki sensör okumasını simülasyondaki gözlem ölçeğine çevirir
 """
 import json
 import numpy as np
 
-# Simülasyondaki gözlem ölçekleri (sim.SimConfig varsayılanları; değişirse burası da değişmeli)
+# Gözlem ölçekleri: simülasyon (sim.py) ve gerçek robot aynı sabitleri buradan alır
 G = 9.81
 US_MAX = 2.0        # m; HC-SR04 yankı gelmezse bu değer
 US_MIN = 0.02
@@ -18,6 +19,7 @@ ACT_NAMES = ["ileri", "sol", "sag"]
 CRIT_DIST = 0.5     # raporda "engele <50 cm" kritik durum
 RULE_THRESH = 0.2   # kural ajanı: en yakın okuma bu eşiğin altındaysa açık tarafa dön
 DYN_FAR, DYN_NEAR = 0.5, 0.15   # dinamik güvenlik: bu aralıkta konservatif ağırlığı 0 -> 2/3
+SUZGEC = 3                      # dinamik_suzgec: tek yankı kaybı kapıyı agresife çevirmesin diye
 
 
 def normalize_raw(us_l, us_r, ax, ay, az, gx, gy, gz):
@@ -78,6 +80,10 @@ def combine(method, q, us_min, names, return_q=False):
     elif method == "dinamik":
         w = dynamic_weights(us_min, names)
         Q = (w[..., None] * q).sum(0)
+    elif method == "kapi_ikili":
+        k = [names.index("agresif"), names.index("konservatif")]
+        w = dynamic_weights(us_min, ["agresif", "konservatif"])
+        Q = (w[..., None] * q[k]).sum(0)
     else:
         raise ValueError(method)
     return (Q.argmax(-1), Q) if return_q else Q.argmax(-1)
@@ -132,6 +138,7 @@ class EnsemblePolicy:
 
     def reset(self, B=1):
         self.states = [m.zero_state(B) for m in self.models]
+        self.us_son = np.full((B, SUZGEC), US_MAX)          # son okumaların en küçükleri
 
     def act(self, obs, done_mask=None):
         """obs: (B, 8). done_mask: (B,) True olan ortamların LSTM durumu sıfırlanır (adımdan sonra çağır)."""
@@ -141,10 +148,14 @@ class EnsemblePolicy:
             qs.append(q)
         q = np.stack(qs)                                    # (M, B, A)
         us_min = np.asarray(obs)[:, :2].min(1) * US_MAX
+        self.us_son = np.concatenate([self.us_son[:, 1:], us_min[:, None]], 1)
+        method = self.method
+        if method == "dinamik_suzgec":
+            method, us_min = "dinamik", self.us_son.min(1)
         if self.method in self.names:
             Q = q[self.names.index(self.method)]; a = Q.argmax(-1)
         else:
-            a, Q = combine(self.method, q, us_min, self.names, return_q=True)
+            a, Q = combine(method, q, us_min, self.names, return_q=True)
         info = dict(q=q, Q=Q, us_min=us_min,
                     w=dynamic_weights(us_min, self.names) if self.method.startswith("dinamik") else None,
                     sigma_q=norm_q(q).std(0).mean(-1))
@@ -154,10 +165,9 @@ class EnsemblePolicy:
         if np.any(done):
             m = (~np.asarray(done, bool)).astype(np.float64)[:, None]
             self.states = [(h * m, c * m) for (h, c) in self.states]
+            self.us_son[np.asarray(done, bool)] = US_MAX
 
+    def tut(self, idx):
+        """Yalnız bu ortamlarla devam et (biten bölümler atılır)."""
+        self.states = [(h[idx], c[idx]) for (h, c) in self.states]; self.us_son = self.us_son[idx]
 
-def export_torch_model(pt_path, npz_path):
-    """model.pt (PyTorch state_dict) -> npz. Torch gerektirir (Kaggle'da çalışır)."""
-    import torch
-    sd = torch.load(pt_path, map_location="cpu")
-    np.savez(npz_path, **{k: v.numpy() for k, v in sd.items()})

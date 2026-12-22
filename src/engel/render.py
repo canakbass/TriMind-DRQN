@@ -1,4 +1,7 @@
-"""Bir ajanın bölümünü kuşbakışı video yap: python -m engel.render --model out/x/model.pt --out out/x/video.mp4"""
+"""Bir bölümü kuşbakışı video yap (torch gerekmez):
+
+python -m engel.render --npz-dir modeller/robot_modeli --out video.mp4
+"""
 import argparse, shutil
 import numpy as np
 import matplotlib
@@ -7,7 +10,9 @@ import matplotlib.pyplot as plt
 from matplotlib import animation
 from matplotlib.patches import Rectangle, Circle, Wedge
 
-from .sim import SimConfig
+from .degerlendir import politika_kur, PROFIL, TOPLULUK
+from .politika import EnsemblePolicy
+from .sim import make_env, ENV_KINDS, ARACLAR
 
 ACT_NAMES = ["ileri", "sol", "sag"]
 ZONE_STYLE = {  # renk, etiket
@@ -18,38 +23,16 @@ ZONE_STYLE = {  # renk, etiket
 }
 
 
-def rollout(model, seed, profile="dengeli", env_kind="pist", randomize=True):
-    import torch
-    from .envs import make_env
-    env = make_env(env_kind, 1, profile, seed, test=True, randomize=randomize)
-    obs = env.reset(); hc = model.zero_state(1)
-    frames = []
-    with torch.no_grad():
-        while True:
-            s = env.snapshot(0)
-            q, hc = model(torch.from_numpy(obs)[:, None], hc)
-            a = int(q[0, 0].argmax())
-            s["a"] = a
-            frames.append(s)
-            obs, _, done, info = env.step(np.array([a]))
-            if done[0]:
-                last = dict(frames[-1]); last.update(x=float(info["x"][0]), y=float(info["y"][0]), th=float(info["th"][0]))
-                last["end"] = "BASARI" if info["success"][0] else ("CARPISMA" if info["collision"][0] else "SURE DOLDU")
-                frames.append(last)
-                return frames, last["end"]
-
-
-def rollout_ens(policy, seed, env_kind="pist", randomize=True):
-    """NumPy topluluk politikasıyla (politika.EnsemblePolicy) bir bölüm."""
-    from .envs import make_env
-    env = make_env(env_kind, 1, "dengeli", seed, test=True, randomize=randomize)
+def rollout(policy, seed, env_kind="pist", arac=None, **ek):
+    """Bir politikayla (degerlendir.politika_kur) tek bölüm; kare listesi ve sonuç."""
+    env = make_env(env_kind, 0, test=True, arac=arac, episode_seeds=[seed], **ek)
     obs = env.reset(); policy.reset(1)
     frames = []
     while True:
-        s = env.snapshot(0)
+        s = env.snapshot(0); s["arac"] = env.c.arac
         a, info = policy.act(obs)
         s["a"] = int(a[0])
-        if info["w"] is not None and "konservatif" in policy.names:
+        if info.get("w") is not None:
             s["w_kons"] = float(info["w"][policy.names.index("konservatif"), 0])
         frames.append(s)
         obs, _, done, inf = env.step(a)
@@ -84,53 +67,46 @@ def draw_track(ax, d):
     ax.set_ylim(-0.05, d["n"] * W + 0.12)
 
 
-def draw(frames, path, fps=10, title="", robot_r=0.055, sensor_offset=0.045, dt=0.1):
-    f0 = frames[0]
-    pist = "draw" in f0
-    if pist:
-        d = f0["draw"]
-        w_m = d["Lx"] + 2.2 * d["W"]; h_m = d["n"] * d["W"] + 0.17
-        fig, ax = plt.subplots(figsize=(10, 10 * h_m / w_m + 0.6), dpi=110)
-        draw_track(ax, d)
-    else:
-        cfg = SimConfig(); W = f0["width"]
-        fig, ax = plt.subplots(figsize=(10, 3.2), dpi=110)
-        ax.set_xlim(-0.1, cfg.corridor_len + 0.1); ax.set_ylim(-W / 2 - 0.08, W / 2 + 0.08)
-        for b in f0["boxes"]:
-            if b[0] < 1e5:
-                ax.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], color="#555"))
-        ax.axvline(cfg.corridor_len - cfg.goal_margin, color="#2a2", ls="--", lw=1)
+def draw(frames, path, fps=10, title="", dt=0.1, atla=1):
+    d = frames[0]["draw"]; A = frames[0]["arac"]
+    w_m = d["Lx"] + 2.2 * d["W"]; h_m = d["n"] * d["W"] + 0.17
+    fig, ax = plt.subplots(figsize=(10, 10 * h_m / w_m + 0.6), dpi=110)
+    draw_track(ax, d)
     ax.set_aspect("equal"); ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)"); ax.tick_params(labelsize=7)
     trail, = ax.plot([], [], color="#1f77b4", lw=1.2, alpha=.7)
-    body = Circle((0, 0), robot_r, color="#1f77b4", zorder=5); ax.add_patch(body)
+    daire = A.sekil == "daire"; on = A.merkez_x + (A.yaricap if daire else A.boy / 2)
+    body = Circle((0, 0), A.yaricap, color="#1f77b4", zorder=5) if daire else Rectangle((0, 0), A.boy, A.en, color="#1f77b4", zorder=5)
+    ax.add_patch(body)
     head, = ax.plot([], [], color="w", lw=2, zorder=6)
     cones = [Wedge((0, 0), 0.1, 0, 1, color="#1f77b4", alpha=.18, zorder=4) for _ in range(2)]
     for c in cones:
         ax.add_patch(c)
     txt = ax.text(0.005, 1.005, "", transform=ax.transAxes, va="bottom", fontsize=8, family="monospace")
     ax.set_title(title, fontsize=10, pad=18)
-    xs, ys = [], []
 
     def upd(k):
         s = frames[k]
-        if k == 0:
-            xs.clear(); ys.clear()
-        xs.append(s["x"]); ys.append(s["y"]); trail.set_data(xs, ys)
-        body.center = (s["x"], s["y"])
-        head.set_data([s["x"], s["x"] + robot_r * np.cos(s["th"])], [s["y"], s["y"] + robot_r * np.sin(s["th"])])
+        trail.set_data([f["x"] for f in frames[:k + 1]], [f["y"] for f in frames[:k + 1]])
+        co, si = np.cos(s["th"]), np.sin(s["th"])
+        dunya = lambda bx, by: (s["x"] + bx * co - by * si, s["y"] + bx * si + by * co)      # gövde -> dünya
+        if daire:
+            body.center = dunya(A.merkez_x, 0)
+        else:
+            body.set_xy(dunya(A.merkez_x - A.boy / 2, -A.en / 2)); body.set_angle(np.rad2deg(s["th"]))
+        head.set_data([s["x"], dunya(on, 0)[0]], [s["y"], dunya(on, 0)[1]])
         for j, c in enumerate(cones):
             ang = s["th"] + s["sens_ang"][j]
-            c.set_center((s["x"] + sensor_offset * np.cos(ang), s["y"] + sensor_offset * np.sin(ang)))
+            c.set_center(dunya(*s["sens_xy"][j]))
             c.set_radius(float(s["us"][j]))
             hd = np.rad2deg(s["cone_half"]); c.set_theta1(np.rad2deg(ang) - hd); c.set_theta2(np.rad2deg(ang) + hd)
         extra = (f"  bölge={s['zone']:<11} eğim={s['pitch']:+5.1f}° yatış={s['roll']:+5.1f}°  %{100 * s['progress']:.0f}"
-                 if pist else "")
+)
         if "w_kons" in s:
             extra += f"  temkinli ağırlığı={s['w_kons']:.2f}"
         txt.set_text(f"t={k * dt:5.1f}s eylem={ACT_NAMES[s['a']]:<5}{extra}  {s.get('end', '')}")
         return [trail, body, head, txt, *cones]
 
-    idx = list(range(len(frames))) + [len(frames) - 1] * fps
+    idx = list(range(0, len(frames), atla)) + [len(frames) - 1] * fps
     ani = animation.FuncAnimation(fig, upd, frames=idx, blit=False)
     if path.endswith(".mp4") and shutil.which("ffmpeg"):
         ani.save(path, writer=animation.FFMpegWriter(fps=fps, bitrate=2400))
@@ -144,33 +120,22 @@ def draw(frames, path, fps=10, title="", robot_r=0.055, sensor_offset=0.045, dt=
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", help="tek model (model.pt)")
-    p.add_argument("--npz-dir", help="topluluk: agresif.npz, dengeli.npz, konservatif.npz klasörü")
-    p.add_argument("--method", default="dinamik")
-    p.add_argument("--hid", type=int, default=64)
-    p.add_argument("--profile", default="dengeli")
-    p.add_argument("--env", default="pist")
+    p.add_argument("--npz-dir", default="modeller/robot_modeli", help="agresif.npz, dengeli.npz, konservatif.npz klasörü")
+    p.add_argument("--politika", default="dinamik", choices=["kural"] + PROFIL + TOPLULUK)
+    p.add_argument("--env", default="pist", choices=ENV_KINDS)
+    p.add_argument("--arac", default="yuvarlak11", choices=list(ARACLAR))
     p.add_argument("--out", default="video.mp4")
-    p.add_argument("--seed", type=int, default=777)
-    p.add_argument("--tries", type=int, default=20, help="istenen sonucu bulana kadar denenecek tohum sayısı")
-    p.add_argument("--want", default="BASARI", help="BASARI, CARPISMA ya da HERHANGI")
+    p.add_argument("--atla", type=int, default=1, help="her kaçıncı kare çizilsin (3 = 3 kat hızlı video)")
+    p.add_argument("--seed", type=int, default=2_900_000, help="doğrulama aralığından")
+    p.add_argument("--tries", type=int, default=20, help="istenen sonuç çıkana kadar denenecek pist sayısı")
+    p.add_argument("--want", default="HERHANGI", help="BASARI, CARPISMA ya da HERHANGI (ilk pist)")
     a = p.parse_args()
-    if a.npz_dir:
-        from .politika import EnsemblePolicy
-        pol = EnsemblePolicy.from_dir(a.npz_dir, a.method)
-        run = lambda s: rollout_ens(pol, s, a.env)
-        label = {"dinamik": "Topluluk: dinamik güvenlik"}.get(a.method, f"Topluluk: {a.method}")
-    else:
-        import torch
-        from .drqn import DRQN
-        m = DRQN(hid=a.hid); m.load_state_dict(torch.load(a.model, map_location="cpu")); m.eval()
-        run = lambda s: rollout(m, s, a.profile, a.env)
-        label = f"{a.profile} DRQN"
+    pol = politika_kur(None, 0, "kural") if a.politika == "kural" else EnsemblePolicy.from_dir(a.npz_dir, a.politika)
     for s in range(a.seed, a.seed + a.tries):
-        frames, end = run(s)
+        frames, end = rollout(pol, s, a.env, a.arac)
         if a.want == "HERHANGI" or end == a.want:
             break
-    path = draw(frames, a.out, title=f"{label}  (tohum {s}, sonuç: {end})")
+    path = draw(frames, a.out, atla=a.atla, title=f"{a.politika}  (pist {s}, sonuç: {end})")
     print("video:", path, "sonuc:", end, "kare:", len(frames))
 
 

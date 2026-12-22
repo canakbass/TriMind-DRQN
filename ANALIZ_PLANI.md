@@ -1,0 +1,60 @@
+# Analiz planı
+
+Bu dosya, son test koşusundan **önce** depoya konur. Test pistlerine (tohum 5.000.000+) plan donmadan bakılmaz.
+Aşağıda "karar bekliyor" yazan yerler dolunca plan donar; sonraki her değişiklik "Sapmalar" bölümüne yazılır.
+
+## Soru
+
+Farklı karakterde üç DRQN'i mesafeye göre ağırlıklandırmak (dinamik güvenlik), önceden seçilmiş tek bir güçlü
+modele göre engel kaçınma başarısını artırıyor mu?
+
+**Ana karşılaştırma (tek):** `dinamik − konservatif`, pist ortamında başarı oranı (çarpmadan ve süre dolmadan pistin
+sonuna varma). Konservatif model, ilk deneyde (v0.1) en iyi tekil çıktığı için rakip olarak baştan sabitlendi; test
+sonucuna bakılarak rakip seçilmez.
+
+## Tasarım
+
+| | |
+|---|---|
+| Eğitim tohumu | 10 (0–9), her profil için ayrı model; tohum *i*'nin topluluğu tohum *i*'nin üç modelinden kurulur |
+| Eğitim uzunluğu | profil başına 5 milyon adım; son model kullanılır, ara modeller arasından seçim yapılmaz |
+| Test | tohum başına aynı 1000 pist (5.000.000–5.000.999); bütün politikalar aynı pist, aynı araç parametresi, aynı gürültü |
+| Ortamlar | pist (ana), koridor (ikincil, aynı simülatör ve ağ ayarı) |
+| Araç | karar bekliyor (şasi); ölçüler `sim.py` içindeki `AracConfig`'te |
+| Öğrenme hızı, hedef ağ aralığı | karar bekliyor; yalnız doğrulama pistlerinde (2.000.000+) taranır, üç profil için ortak tek ayar |
+
+Tohum aralıkları: eğitim 0–999, doğrulama 2.000.000+, sanal robot 3.000.000+, test 5.000.000+.
+
+Ayar taraması adayları: öğrenme hızı {5e-4, 1e-3, 2e-3} × hedef ağ aralığı {250, 1000}; yuvarlak 11 cm araç, pist, 5 milyon adım,
+model başına 300 doğrulama pisti. Kural: üç profil × 2 tohumun ortalama doğrulama başarısı en yüksek ayar seçilir. Fark 2 puandan azsa
+v0.1 ayarında kalınır (lr 2e-3, hedef ağ 250). Taramada kullanılan eğitim tohumları (100, 101) son koşuda kullanılmaz.
+
+## İstatistik
+
+- Bağımsız tekrar birimi **eğitim tohumudur** (n = 10). Pistler tohumlar arasında ortaktır, bağımsız örnek sayılmaz.
+- Ana test: tohum başına başarı farkında iki yönlü eşli t-testi, α = 0,05, %95 güven aralığı.
+- Yanında her zaman verilenler: Wilcoxon işaretli sıra testi, tohum ve pistin birlikte yeniden örneklendiği önyükleme aralığı.
+- İkincil karşılaştırmalar (`analiz.py` içindeki `IKINCIL` listesi, 8 adet) Holm düzeltmesiyle verilir.
+- Anlamlı çıkmayan ya da ters çıkan sonuç da aynı tabloda yayımlanır.
+
+## Ek deneyler (betimleyici; ana sonucu değiştirmez)
+
+| Deney | Yanıtladığı soru |
+|---|---|
+| `uc_konservatif`: üç konservatif modelin ortalaması | Kazanç farklı karakterlerden mi, yalnız üç model kullanmaktan mı geliyor? (Tohumlar model paylaştığı için test yapılmaz.) |
+| Konservatif, 15 milyon adım, 5 tohum | Aynı toplam eğitim bütçesi tek modele verilse ne olurdu? |
+| `kapi_ikili`: yalnız agresif + konservatif | Dengeli model gerekli mi? |
+| `dinamik_suzgec`: kapı son 3 okumanın en küçüğüne bakar | Yankı kaybında kapının agresife kayması ne kadar zarar veriyor? |
+| IMU'suz eğitim (yalnız ultrasonik), 3 profil × 10 tohum | IMU'nun katkısı var mı? |
+
+## Gerçek robot
+
+- Üç politika: dinamik, konservatif, kural. Robota konan modeller doğrulama pistlerinde seçilir (`disa_aktar.py`).
+- En az 3 sabit pist düzeni; politika başına en az 30 deneme. Her düzende politikaların sırası karıştırılır.
+- Başarı tanımı simülasyondakiyle aynı. Deneme, pil ya da bağlantı hatası dışında iptal edilmez; iptaller sayısıyla yazılır.
+- Oranlar Wilson %95 aralığıyla verilir. Politika başına 30 deneme yalnız büyük farkları (~40 puan, %80 güçle) ayırabilir;
+  küçük farklar için iddia kurulmaz.
+
+## Sapmalar
+
+(henüz yok)

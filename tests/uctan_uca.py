@@ -11,14 +11,14 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from engel.envs import make_env  # noqa: E402
+from engel.sim import make_env  # noqa: E402
 from engel.politika import EnsemblePolicy  # noqa: E402
 
 
 def dogrudan(model, seeds):
     pol = EnsemblePolicy.from_dir(model, "dinamik"); out = []
     for s in seeds:
-        env = make_env("pist", 1, "dengeli", s, test=True); o = env.reset(); pol.reset(1)
+        env = make_env("pist", 0, test=True, episode_seeds=[s]); o = env.reset(); pol.reset(1)
         while True:
             a, _ = pol.act(o)
             o, _, d, inf = env.step(a)

@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ortak import PORT, eksen_matrisi, G  # noqa: E402
-from engel.envs import make_env  # noqa: E402
+from engel.sim import make_env, ARACLAR  # noqa: E402
 from engel.politika import obs_to_raw  # noqa: E402
 
 DT = 0.1
@@ -48,6 +48,7 @@ class KalibSahnesi:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--port", type=int, default=PORT)
+    p.add_argument("--arac", default="yuvarlak11", choices=list(ARACLAR))
     p.add_argument("--montaj", default="+X,+Y,+Z", help="gövde x,y,z = çip ekseni, ör. -Y,-Z,+X")
     p.add_argument("--tohum0", type=int, default=3_000_000, help="bölüm i için ortam tohumu = tohum0 + i")
     p.add_argument("--gercek-zaman", action="store_true")
@@ -64,7 +65,7 @@ def main():
     hedef = None; seq = 0; t_ms0 = time.time()
     pwm_tab = {0: (150, 150), 1: (0, 170), 2: (170, 0)}
     kal = KalibSahnesi(rng); kip = "bekle"          # bekle | kos | kalib
-    bolum = 0; env = make_env("pist", 1, "dengeli", a.tohum0, test=True); obs = env.reset()[0]
+    bolum = 0; env = make_env("pist", 0, test=True, arac=a.arac, episode_seeds=[a.tohum0]); obs = env.reset()[0]
     son_eylem = 0; bekleyen = None; t_gonder = 0.0; sonuclar = []; tekrar = 0; t_komut = 0.0
 
     def gonder(metin):
@@ -95,7 +96,7 @@ def main():
             gonder(f"E,{sonuc},{int(inf['steps'][0])},{float(inf['progress'][0]):.4f}")
             k = sum(x == "basari" for x in sonuclar)
             print(f"bölüm {bolum} (tohum {a.tohum0 + bolum}): {sonuc}   toplam {k}/{len(sonuclar)} başarı", flush=True)
-            bolum += 1; env = make_env("pist", 1, "dengeli", a.tohum0 + bolum, test=True); obs = env.reset()[0]
+            bolum += 1; env = make_env("pist", 0, test=True, arac=a.arac, episode_seeds=[a.tohum0 + bolum]); obs = env.reset()[0]
         else:
             obs = o[0]
 
@@ -144,7 +145,7 @@ def main():
                 # yanıt gelmedi: gerçek robot son komutla devam eder (bekçi 400 ms sonra durdurur)
                 if now - t_komut > 2.0:          # kontrolcü kapandı: bölümü bırak, hareketsiz bekle
                     print("kontrolcü sustu; bölüm bırakıldı, bekleniyor", flush=True)
-                    env = make_env("pist", 1, "dengeli", a.tohum0 + bolum, test=True); obs = env.reset()[0]
+                    env = make_env("pist", 0, test=True, arac=a.arac, episode_seeds=[a.tohum0 + bolum]); obs = env.reset()[0]
                     kip = "bekle"; bekleyen = None
                 else:
                     tekrar += 1; env_adim(son_eylem); bekleyen = None

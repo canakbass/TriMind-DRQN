@@ -1,4 +1,4 @@
-"""src/ klasörünü tek bir Kaggle betiğine gömüp çalıştırır.
+"""src/ ve tests/ klasörlerini tek bir Kaggle betiğine gömüp çalıştırır.
 
 Örnek:
   python3 tools/kaggle_job.py deneme --cmd "python -m engel.train --steps 60000 --out out/d" --push --wait
@@ -50,8 +50,9 @@ if any(codes):
 def bundle():
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        tf.add(os.path.join(ROOT, "src", "engel"), arcname="engel",
-               filter=lambda ti: None if "__pycache__" in ti.name else ti)
+        temiz = lambda ti: None if "__pycache__" in ti.name else ti
+        tf.add(os.path.join(ROOT, "src", "engel"), arcname="engel", filter=temiz)
+        tf.add(os.path.join(ROOT, "tests"), arcname="tests", filter=temiz)
     return base64.b64encode(buf.getvalue()).decode()
 
 

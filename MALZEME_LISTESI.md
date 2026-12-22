@@ -39,7 +39,7 @@ sumo için yere sürtünecek kadar alçak yapılıyorlar, 1 cm basamakta ve enge
 | 11 | Üst kat: delikli pertinaks (~10 × 10 cm) + M3 aralayıcı/vida seti | 1+1 | ~50+~150 | 200 | Elektronik ve pil bu katta |
 | 12 | Bağlantı: erkek/dişi pin başlığı, jumper kablo seti, direnç seti (1k, 2k, 10k, 20k), makaron, JST/XT30 konnektör, çift taraflı köpük bant | – | – | ~450 | Kablolama |
 | | **Toplam** | | | **~5.150** | |
-| | **Kalan** | | | **~2.650** | Fiyat artışı ve yanan parçalar için pay; harcanmazsa TÜBİTAK'a iade edilir |
+| | **Kalan** | | | **~2.650** | Fiyat artışı ve yanan parçalar için pay; araştırmaya göre harcanmayan kısım TÜBİTAK'a iade ediliyor (danışmana teyit ettirilecek) |
 
 Test pisti (karton/köpük levha duvarlar, karton bardak koniler, 1 cm çıta, kontrplak rampa, halı parçası) ucuzdur
 ve teçhizat sayılmaz; bütçeye yazılmadan karşılanabilir (SIM2REAL.md bölüm 5).
@@ -48,7 +48,7 @@ ve teçhizat sayılmaz; bütçeye yazılmadan karşılanabilir (SIM2REAL.md böl
 
 1. Sensör, motor, pil, kablo gibi parçalar Makine/Teçhizat kaleminden alınabiliyor mu, yoksa Tüketim/Sarf kalemine
    aktarma mı gerekiyor?
-2. Faturalar yürütücü (ya da ortak) adına kesilmeli; üniversite adına kurumsal fatura kabul edilmiyor. Pazar yeri
+2. Bulunan kaynaklara göre faturalar yürütücü (ya da ortak) adına kesilmeli, kurumsal fatura kabul edilmiyor (teyit edilecek). Pazar yeri
    satıcılarında (Trendyol vb.) e-fatura kesilip kesilmediği sipariş öncesi kontrol edilmeli.
 3. Demirbaş kaydı gerekiyor mu (ESP32, şasi gibi kalıcı parçalar)?
 

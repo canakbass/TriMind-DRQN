@@ -7,10 +7,11 @@ TriMind-DRQN, farklı karakterlerde eğitilmiş üç derin tekrarlayan Q-ağın�
 **Dinamik güvenlik** birleştirmesi duruma göre söz hakkını değiştirir: açık alanda cesur ajan öne çıkar, engel
 yaklaştıkça temkinli ajanın ağırlığı artar.
 
-- Basamak, rampa, yan eğim, engebe ve koni slalomu içeren virajlı pistte **%76,3 başarı**. En iyi tekil modeli
-  **+8,7 puan** geçiyor (McNemar p ≈ 4·10⁻⁹) ve tohumlar arası sapması daha düşük.
-- Toplam 8 sayılık gözlem: 2 mesafe + 3 ivme + 3 açısal hız. LSTM belleği, tek bakışta görünmeyeni zaman içinde biriktiriyor.
-- Gerçek robota hazır: ESP32 yazılımı, otomatik kalibrasyon ve laptopta yalnız NumPy ile ~1 ms'de karar.
+- Basamak, rampa, yan eğim, engebe ve koni slalomu içeren virajlı pistte **%76,3 başarı**. Üç eğitim tohumunun
+  üçünde de en iyi tekil modelden yüksek: ortalama **+8,7 puan** (tohum düzeyinde p ≈ 0,03; yalnız 3 tohum).
+- Toplam 8 sayılık gözlem: 2 mesafe + 3 ivme + 3 açısal hız; LSTM bellekli ağ.
+- Robot yazılımı hazır, donanımda henüz denenmedi: ESP32 yazılımı, otomatik kalibrasyon, laptopta yalnız NumPy ile
+  ~1 ms hesap süresi (ağ gecikmesi hariç).
 
 > TÜBİTAK 2209-A Üniversite Öğrencileri Araştırma Projesi: *Ensemble Reinforcement Learning (ERL) Destekli Deep
 > Recurrent Q-Network (DRQN) Mimarisine Dayalı, Minimal Sensör Konfigürasyonuna Sahip Adaptif Engel Kaçınma Algoritması*
@@ -24,7 +25,7 @@ arasından ilk başarılı olan seçilerek kaydedildi; ortalama davranış için
 ## Sonuçlar (simülasyon)
 
 Test pisti, başvurudaki parkurun ~1/10 ölçekli karşılığı: 3–4 şerit, U dönüşler; her pistte **1 cm basamak** (10 cm
-dik engelin ölçekli hâli), **yan eğim** 8–15°, **hızlanma** bölgesi, **trafik konisi** slalomu, **engebeli arazi** ve
+dik engelin ölçekli hâli), **yan eğim** 8–15°, **hızlanma** bölgesi (engelsiz düzlük; araçta ayrı gaz eylemi yok), **trafik konisi** slalomu, **engebeli arazi** ve
 **rampa** (10–20° çıkış + iniş), boş yuvalarda kutu engeller. Her bölümde pist rastgele üretiliyor.
 
 ![Rastgele pist örnekleri](sonuclar/pist_ornekleri.png)
@@ -44,13 +45,17 @@ dik engelin ölçekli hâli), **yan eğim** 8–15°, **hızlanma** bölgesi, **
 
 ![Başarı grafiği](sonuclar_pist/basari_grafik.png)
 
-- Dinamik güvenlik, en iyi tekil modeli **+8,7 puan** geçiyor (eşleştirilmiş McNemar p ≈ 4·10⁻⁹; altı topluluk
-  varyantı için Bonferroni düzeltmesinden sonra da anlamlı). Dinamik güvenlik yöntemi başvuruda önceden tanımlıydı.
+- Dinamik güvenlik, en iyi tekil modeli (konservatif) üç tohumda da geçiyor: +11,2 / +8,6 / +6,2 puan; her tohumun
+  kendi eşleştirilmiş McNemar testinde p ≤ 0,017. Tohumlar birlikte ele alınınca p ≈ 0,03 (t-testi, 2 serbestlik
+  derecesi). Üç tohum az; daha fazla tohumla tekrar planlanıyor. Dinamik güvenlik yöntemi ve sabitleri başvuruda ve
+  ilk deneyde önceden tanımlıydı.
 - Kalan çarpışmalar çoğunlukla koni ve kutularda; iyi modeller basamak, rampa ve engebede neredeyse hiç çarpmıyor.
-  Bu öğeler ultrasonik sensörün altında kalıyor ve yalnız IMU ile hissediliyor.
+  Kural tabanlı ajan da (IMU kullanmıyor) bu öğelerde çarpmıyor; yani bu öğeler şu hâliyle IMU'nun katkısını
+  ölçmeye yetmiyor. IMU'nun etkisi ayrı bir deneyle sınanacak.
 - Başvurudaki %80 simülasyon başarı ölçütü pistte **karşılanmadı** (en iyi %76,3).
 - Daha basit düz koridorda (ilk deney, [sonuclar/tablo.md](sonuclar/tablo.md)) sonuç tersti: en iyi tekil model
-  %89,5, dinamik güvenlik %85,3. Topluluğun üstünlüğü ortama bağlı; iki sonuç da raporlanıyor.
+  %89,5, dinamik güvenlik %85,3. İki deney birebir karşılaştırılamaz: koridor daha eski kodla (süre dolması bölüm
+  sonu sayılıyordu), 3M adımla ve ±30° sensörle koştu. Koridor güncel kodla yeniden koşulacak.
 
 | Konservatif | Dengeli | Agresif |
 |---|---|---|
@@ -81,13 +86,13 @@ ESP32 (robotta)                         Laptop (canli/kontrol.py)
  400 ms komut yoksa dur                    her adım CSV'ye
 ```
 
-- Karar laptopta, **yalnız NumPy** ile (`src/engel/politika.py`). PyTorch modelleriyle Q farkı ≤ 3·10⁻⁴, eylem uyumu %100.
+- Karar laptopta, **yalnız NumPy** ile (`src/engel/politika.py`). PyTorch modelleriyle Q farkı en çok 3,3·10⁻⁴, eylem uyumu %100.
 - Robota konan modeller ([modeller/robot_modeli](modeller/robot_modeli)) test bölümlerine bakılmadan, ayrı 300
   doğrulama bölümüyle seçildi.
 - `firmware/engel_robot`: ESP32 yazılımı (ham MPU6050, iki ultrasonik, UDP, bekçi, pil gerilimi telafisi, düşük pil kesmesi).
 - `canli/kalibrasyon.py`: IMU takılış yönü, ivme ve jiro sapması (zemin eğiminden ayrılarak), dönüş ve ileri hız ayarı.
 - `canli/sanal_robot.py`: ESP32 ile aynı protokolü konuşan simülasyon. Uçtan uca denemede (IMU ters takılı ve sapmalı
-  gibi) 30 bölümün 28'inde doğrudan simülasyonla aynı sonuç; karar süresi ~1 ms.
+  gibi) 30 bölümün 28'inde doğrudan simülasyonla aynı sonuç; hesap süresi ~1 ms.
 
 ## Klasörler
 

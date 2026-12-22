@@ -1,0 +1,188 @@
+{
+ "tohum_sayisi": 3,
+ "bolum_sayisi": 500,
+ "tablo": {
+  "kural": {
+   "basari_ort": 0.694,
+   "basari_tohum_std": 0.0,
+   "basari_tohumlar": [
+    0.694,
+    0.694,
+    0.694
+   ],
+   "carpisma_ort": 0.304,
+   "sigma_q_kritik": 0.2798751740388996,
+   "sigma_q_guvenli": 0.2716072464283256
+  },
+  "agresif": {
+   "basari_ort": 0.31133333333333335,
+   "basari_tohum_std": 0.029143323992525852,
+   "basari_tohumlar": [
+    0.332,
+    0.324,
+    0.278
+   ],
+   "carpisma_ort": 0.688,
+   "sigma_q_kritik": 0.3161825022285394,
+   "sigma_q_guvenli": 0.3065159449442036
+  },
+  "dengeli": {
+   "basari_ort": 0.6866666666666666,
+   "basari_tohum_std": 0.03523256069793013,
+   "basari_tohumlar": [
+    0.724,
+    0.682,
+    0.654
+   ],
+   "carpisma_ort": 0.31333333333333335,
+   "sigma_q_kritik": 0.2785696616538266,
+   "sigma_q_guvenli": 0.27791208102101816
+  },
+  "konservatif": {
+   "basari_ort": 0.8946666666666667,
+   "basari_tohum_std": 0.01527525231651948,
+   "basari_tohumlar": [
+    0.908,
+    0.898,
+    0.878
+   ],
+   "carpisma_ort": 0.10266666666666667,
+   "sigma_q_kritik": 0.24543692363327252,
+   "sigma_q_guvenli": 0.24897197365870713
+  },
+  "ortalama": {
+   "basari_ort": 0.7473333333333333,
+   "basari_tohum_std": 0.04623130252689553,
+   "basari_tohumlar": [
+    0.796,
+    0.704,
+    0.742
+   ],
+   "carpisma_ort": 0.25266666666666665,
+   "sigma_q_kritik": 0.3065961249302011,
+   "sigma_q_guvenli": 0.30139459470492797
+  },
+  "ortalama_norm": {
+   "basari_ort": 0.7280000000000001,
+   "basari_tohum_std": 0.03984971769034259,
+   "basari_tohumlar": [
+    0.774,
+    0.704,
+    0.706
+   ],
+   "carpisma_ort": 0.2713333333333333,
+   "sigma_q_kritik": 0.30466382009119836,
+   "sigma_q_guvenli": 0.29481628517072306
+  },
+  "en_yakin_ikili": {
+   "basari_ort": 0.7866666666666667,
+   "basari_tohum_std": 0.01527525231651948,
+   "basari_tohumlar": [
+    0.77,
+    0.79,
+    0.8
+   ],
+   "carpisma_ort": 0.21333333333333335,
+   "sigma_q_kritik": 0.2645809547759696,
+   "sigma_q_guvenli": 0.26774755868567096
+  },
+  "en_yakin_ikili_norm": {
+   "basari_ort": 0.7206666666666667,
+   "basari_tohum_std": 0.013316656236958798,
+   "basari_tohumlar": [
+    0.724,
+    0.706,
+    0.732
+   ],
+   "carpisma_ort": 0.2793333333333333,
+   "sigma_q_kritik": 0.26803574569165406,
+   "sigma_q_guvenli": 0.2645359499452981
+  },
+  "dinamik": {
+   "basari_ort": 0.8533333333333334,
+   "basari_tohum_std": 0.008082903768654767,
+   "basari_tohumlar": [
+    0.862,
+    0.846,
+    0.852
+   ],
+   "carpisma_ort": 0.14533333333333334,
+   "sigma_q_kritik": 0.2706296361188753,
+   "sigma_q_guvenli": 0.2749253715594094
+  },
+  "dinamik_norm": {
+   "basari_ort": 0.84,
+   "basari_tohum_std": 0.007211102550927985,
+   "basari_tohumlar": [
+    0.846,
+    0.842,
+    0.832
+   ],
+   "carpisma_ort": 0.15866666666666668,
+   "sigma_q_kritik": 0.26867760568815635,
+   "sigma_q_guvenli": 0.2720059017617081
+  }
+ },
+ "en_iyi_tekile_karsi": {
+  "kural": {
+   "fark_ort": -0.20066666666666666,
+   "t": -15.109346905603644,
+   "p_ttest": 4.0657574851770697e-48,
+   "mcnemar_b": 78,
+   "mcnemar_c": 379,
+   "p_mcnemar": 1.6547872110783643e-48
+  },
+  "ortalama": {
+   "fark_ort": -0.14733333333333334,
+   "t": -11.47859977581439,
+   "p_ttest": 2.718759798305889e-29,
+   "mcnemar_b": 91,
+   "mcnemar_c": 312,
+   "p_mcnemar": 1.9934054988834306e-29
+  },
+  "ortalama_norm": {
+   "fark_ort": -0.16666666666666666,
+   "t": -12.617333763514184,
+   "p_ttest": 9.250400191998495e-35,
+   "mcnemar_b": 92,
+   "mcnemar_c": 342,
+   "p_mcnemar": 6.672825425882115e-35
+  },
+  "en_yakin_ikili": {
+   "fark_ort": -0.108,
+   "t": -9.045935242557853,
+   "p_ttest": 4.476256551930723e-19,
+   "mcnemar_b": 88,
+   "mcnemar_c": 250,
+   "p_mcnemar": 4.0418146995222015e-19
+  },
+  "en_yakin_ikili_norm": {
+   "fark_ort": -0.174,
+   "t": -13.914894167495236,
+   "p_ttest": 1.736739679752865e-41,
+   "mcnemar_b": 68,
+   "mcnemar_c": 329,
+   "p_mcnemar": 3.702546568961957e-42
+  },
+  "dinamik": {
+   "fark_ort": -0.04133333333333333,
+   "t": -3.972402855326273,
+   "p_ttest": 7.452796703483097e-05,
+   "mcnemar_b": 92,
+   "mcnemar_c": 154,
+   "p_mcnemar": 9.296528871089489e-05
+  },
+  "dinamik_norm": {
+   "fark_ort": -0.05466666666666667,
+   "t": -5.128127991673427,
+   "p_ttest": 3.307985868337443e-07,
+   "mcnemar_b": 89,
+   "mcnemar_c": 171,
+   "p_mcnemar": 4.1083826527183976e-07
+  }
+ },
+ "anova": {
+  "F": 224.72360321044638,
+  "p": 0.0
+ }
+}

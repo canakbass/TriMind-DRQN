@@ -1,0 +1,12 @@
+{
+ "robot_ip": "192.168.4.1",
+ "port": 4210,
+ "model_klasoru": "modeller/robot_modeli",
+ "yontem": "dinamik",
+ "eksen": {"x": "+X", "y": "+Y", "z": "+Z"},
+ "pwm": {"ileri": [150, 150], "sol": [0, 170], "sag": [170, 0]},
+ "iz_genisligi_m": 0.085,
+ "sure_siniri_sn": 150,
+ "hedef_basari": 0.70,
+ "hedef_deneme": 50
+}

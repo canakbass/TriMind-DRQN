@@ -1,0 +1,127 @@
+# DRQN topluluğuyla minimal sensörlü engel kaçınma
+
+**Ensemble Reinforcement Learning (ERL) Destekli Deep Recurrent Q-Network (DRQN) Mimarisine Dayalı, Minimal Sensör
+Konfigürasyonuna Sahip Adaptif Engel Kaçınma Algoritması** — TÜBİTAK 2209-A Üniversite Öğrencileri Araştırma Projesi.
+
+~10 cm'lik bir araç yalnızca **iki ultrasonik mesafe sensörü ve bir 6 eksenli IMU** ile engellerden kaçınıyor. Farklı
+risk profilleriyle eğitilmiş üç DRQN (agresif, dengeli, konservatif) tek bir karara birleştiriliyor. **Dinamik güvenlik**
+yönteminde araç engele yaklaştıkça konservatif modelin söz hakkı artıyor, açık alanda agresif model öne çıkıyor.
+
+![Dinamik güvenlik topluluğu pisti çarpmadan bitiriyor (3 kat hızlı)](sonuclar_pist/gif/dinamik_guvenlik_3x.gif)
+
+*Dinamik güvenlik topluluğu 4 şeritlik pisti 91,7 saniyede çarpmadan bitiriyor (3 kat hızlı). Üst satırda o anki
+bölge, eğim/yatış ve "temkinli ağırlığı" (konservatif modelin payı, 0 → 0,67) görülüyor. Bu bölüm, 30 tohum
+arasından ilk başarılı olan seçilerek kaydedildi; ortalama davranış için aşağıdaki tabloya bakın.*
+
+## Sonuçlar (simülasyon)
+
+Test pisti, başvurudaki parkurun ~1/10 ölçekli karşılığı: 3–4 şerit, U dönüşler; her pistte **1 cm basamak** (10 cm
+dik engelin ölçekli hâli), **yan eğim** 8–15°, **hızlanma** bölgesi, **trafik konisi** slalomu, **engebeli arazi** ve
+**rampa** (10–20° çıkış + iniş), boş yuvalarda kutu engeller. Her bölümde pist rastgele üretiliyor.
+
+![Rastgele pist örnekleri](sonuclar/pist_ornekleri.png)
+
+3 profil × 3 eğitim tohumu × 5 milyon adım; her tohum için aynı 500 test bölümünde eşleştirilmiş karşılaştırma
+(test tohumları eğitimdekilerden ayrı). Tamamı: [sonuclar_pist/tablo.md](sonuclar_pist/tablo.md).
+
+| Politika | Başarı | Tohumlar arası std | Tamamlanan pist |
+|---|---|---|---|
+| Kural tabanlı (eşik 0,2 m) | %58,2 | 0,000 | %76 |
+| DRQN agresif | %6,4 | 0,003 | %32 |
+| DRQN dengeli | %44,7 | 0,123 | %67 |
+| DRQN konservatif (en iyi tekil) | %67,7 | 0,023 | %82 |
+| Topluluk: ağırlıksız ortalama | %62,7 | 0,046 | %80 |
+| Topluluk: en yakın ikili | %65,6 | 0,078 | %82 |
+| **Topluluk: dinamik güvenlik** | **%76,3** | **0,016** | **%87** |
+
+![Başarı grafiği](sonuclar_pist/basari_grafik.png)
+
+- Dinamik güvenlik, en iyi tekil modeli **+8,7 puan** geçiyor (eşleştirilmiş McNemar p ≈ 4·10⁻⁹; altı topluluk
+  varyantı için Bonferroni düzeltmesinden sonra da anlamlı). Dinamik güvenlik yöntemi başvuruda önceden tanımlıydı.
+- Kalan çarpışmalar çoğunlukla koni ve kutularda; iyi modeller basamak, rampa ve engebede neredeyse hiç çarpmıyor.
+  Bu öğeler ultrasonik sensörün altında kalıyor ve yalnız IMU ile hissediliyor.
+- Başvurudaki %80 simülasyon başarı ölçütü pistte **karşılanmadı** (en iyi %76,3).
+- Daha basit düz koridorda (ilk deney, [sonuclar/tablo.md](sonuclar/tablo.md)) sonuç tersti: en iyi tekil model
+  %89,5, dinamik güvenlik %85,3. Topluluğun üstünlüğü ortama bağlı; iki sonuç da raporlanıyor.
+
+| Konservatif | Dengeli | Agresif |
+|---|---|---|
+| ![](sonuclar_pist/gif/konservatif_s0_3x.gif) | ![](sonuclar_pist/gif/dengeli_s0_3x.gif) | ![](sonuclar_pist/gif/agresif_s2_3x.gif) |
+
+## Yöntem
+
+- **Gözlem (8):** sol/sağ ultrasonik (÷2 m), ivme x,y,z (÷g), jiro x,y,z (÷1,8 rad/s); 10 Hz.
+- **Eylem (3):** ileri (0,2 m/s), sola dön, sağa dön (1,8 rad/s).
+- **Ağ:** Linear(8→64) → LSTM(64) → Linear(64) → Q(3). Gizli durumlu dizi tekrar belleği (40 adım, 10 adım ısınma),
+  Double DQN, Huber kaybı, γ = 0,97, 64 paralel ortam.
+- **Profiller (ödül ağırlıkları):** agresif ilerlemeye, konservatif çarpışma cezasına ve engele yakınlık cezasına ağırlık veriyor.
+- **Birleştirme:** ağırlıksız ortalama, en yakın iki modelin ortalaması, dinamik güvenlik (en yakın engel 0,5 m'den
+  0,15 m'ye inerken konservatif ağırlığı 0 → 2/3); her birinin Q-normalize edilmiş hâli. Model uyuşmazlığı σQ ile ölçülüyor.
+- **Alan rastgeleleştirme:** hız ve dönüş ±%20, sensör açısı ±5°, ses konisi 7,5–15°, yatık yüzeyde yankı kaybı,
+  %5 veri kaybı, gürültü, %50 olasılıkla bir adım gecikme, IMU sapması ve gürültüsü.
+- **Simülatör:** Unity yerine kendi vektörlü NumPy simülatörü (tekrarlanabilir, hızlı, bağımlılığı az); eğitim bulutta CPU çekirdeklerinde.
+
+## Gerçek robota geçiş (sim2real)
+
+Donanım hazır olduğunda doğrudan çalışacak şekilde kuruldu; ayrıntılar [SIM2REAL.md](SIM2REAL.md), parçalar
+[MALZEME_LISTESI.md](MALZEME_LISTESI.md).
+
+```
+ESP32 (robotta)                         Laptop (canli/kontrol.py)
+ 2x HC-SR04 + MPU6050  --sensör 10 Hz-->  eksen eşleme + sapma düzeltme
+ TB6612 + 2 motor      <--eylem--------    normalize -> 3 DRQN (NumPy) -> dinamik güvenlik
+ 400 ms komut yoksa dur                    her adım CSV'ye
+```
+
+- Karar laptopta, **yalnız NumPy** ile (`src/engel/politika.py`). PyTorch modelleriyle Q farkı ≤ 3·10⁻⁴, eylem uyumu %100.
+- Robota konan modeller ([modeller/robot_modeli](modeller/robot_modeli)) test bölümlerine bakılmadan, ayrı 300
+  doğrulama bölümüyle seçildi.
+- `firmware/engel_robot`: ESP32 yazılımı (ham MPU6050, iki ultrasonik, UDP, bekçi, pil gerilimi telafisi, düşük pil kesmesi).
+- `canli/kalibrasyon.py`: IMU takılış yönü, ivme ve jiro sapması (zemin eğiminden ayrılarak), dönüş ve ileri hız ayarı.
+- `canli/sanal_robot.py`: ESP32 ile aynı protokolü konuşan simülasyon. Uçtan uca denemede (IMU ters takılı ve sapmalı
+  gibi) 30 bölümün 28'inde doğrudan simülasyonla aynı sonuç; karar süresi ~1 ms.
+
+## Klasörler
+
+```
+src/engel/      simülatör (sim.py, pist.py), DRQN ve eğitim, topluluk ve analiz, video, torch'suz politika
+canli/          laptop kontrolcüsü, kalibrasyon, sanal robot
+firmware/       ESP32 yazılımı (Arduino)
+modeller/       eğitilmiş modeller (npz; robot_modeli = robotta kullanılan)
+sonuclar_pist/  pist deneyi: tablo, grafik, GIF ve videolar
+sonuclar/       ilk (koridor) deneyi ve pist örnekleri
+tests/          hızlı kontroller ve uçtan uca deneme
+tools/          bulutta (Kaggle) eğitim işi gönderme aracı
+montaj/         1:1 ölçekli sensör tutucu şablonu
+NOTLAR.md       kararlar ve tüm ölçümler, tarihli
+```
+
+## Çalıştırma
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt     # numpy, scipy, matplotlib
+export PYTHONPATH=src
+
+# torch gerektirmeyenler
+.venv/bin/python tests/pist_kontrol.py                     # simülatör kontrolü
+.venv/bin/python tests/uctan_uca.py --bolum 30             # sanal robot + kontrolcü, uçtan uca
+.venv/bin/python -m engel.render --env pist --npz-dir modeller/robot_modeli --method dinamik --out video.mp4
+
+# eğitim ve değerlendirme (torch gerekir: requirements-egitim.txt)
+python -m engel.train --env pist --profile konservatif --seed 0 --steps 5000000 --out out/konservatif_s0
+python -m engel.ensemble --models agresif=... dengeli=... konservatif=... --out out/ensemble_s0
+python -m engel.analiz out/ensemble_s* --out sonuclar_pist
+```
+
+Bulutta çalıştırmak için `tools/kaggle_job.py` kaynak kodu tek betiğe gömüp çekirdek olarak gönderir
+(`KAGGLE_USERNAME` ya da `~/.kaggle/kaggle.json` gerekir).
+
+## Durum
+
+- [x] Simülatör, parkur öğeleri, DRQN eğitimi, üç birleştirme yöntemi, istatistiksel karşılaştırma
+- [x] Torch'suz politika, ESP32 yazılımı, kalibrasyon, sanal robotla uçtan uca deneme
+- [ ] Donanım montajı ve gerçek pistte 50 deneme (hedef %70)
+
+## Lisans
+
+[MIT](LICENSE)

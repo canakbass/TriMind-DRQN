@@ -1,0 +1,47 @@
+{
+ "secilen_tohum": 2,
+ "secim": "ayrı doğrulama bölümlerinde (2.000.000+) en yüksek dinamik güvenlik başarısı",
+ "dogrulama_basari": {
+  "s0": 0.7566666666666667,
+  "s1": 0.7633333333333333,
+  "s2": 0.78
+ },
+ "yontem": "dinamik",
+ "modeller": [
+  "agresif",
+  "dengeli",
+  "konservatif"
+ ],
+ "gozlem": {
+  "sira": [
+   "us_sol_m",
+   "us_sag_m",
+   "ax",
+   "ay",
+   "az",
+   "gx",
+   "gy",
+   "gz"
+  ],
+  "olcek": {
+   "us": 2.0,
+   "ivme": 9.81,
+   "jiro": 1.8
+  },
+  "eksen": "gövde: x ileri, y sol, z yukarı; ivmeölçer dururken az=+g; sola dönüşte gz>0; burun yukarı eğimde ax>0"
+ },
+ "eylem": [
+  "ileri",
+  "sol",
+  "sag"
+ ],
+ "arac": {
+  "dt": 0.1,
+  "v_ileri": 0.2,
+  "v_donus": 0.06,
+  "w_donus": 1.8,
+  "yaricap": 0.055,
+  "sensor_aci_derece": 15.0,
+  "sensor_ofset": 0.045
+ }
+}

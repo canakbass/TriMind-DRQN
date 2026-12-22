@@ -17,7 +17,8 @@ Multimetre ve havya bütçeden alınmıyor, ödünç alınacak.
 | Güç | 2 × 18650 seri (2S, 7,4 V) üst katta + 5 V düşürücü | Yazılım PWM'i pil gerilimine göre ölçekliyor (motora sabit 6 V), 6,4 V'ta motorları kesiyor. Zumo'nun 4'lü AA yuvası boş kalır |
 | Enkoder | Yok | Gözlemde kullanılmıyor; kalibrasyon jiro ve ultrasonikle yapılıyor |
 
-Zumo bulunamazsa B planı: 4 × N20 150 rpm motor + 43 mm tekerlek setleri ve pleksi levhadan 4 tekerlekten çekişli
+Zumo'nun yerden yüksekliği ~5 mm: engebe bölümündeki kablo/çubuk yüksekliği 5 mm'yi geçmemeli, 1 cm basamak
+ilk gün denenmeli. Zumo bulunamazsa ya da basamağı geçemezse B planı: 4 × N20 150 rpm motor + 43 mm tekerlek setleri ve pleksi levhadan 4 tekerlekten çekişli
 gövde (yazılım değişmez; her yanın 2 motoru bir kanala paralel). Alüminyum mini sumo gövdeleri **uygun değil**:
 sumo için yere sürtünecek kadar alçak yapılıyorlar, 1 cm basamakta ve engebede takılırlar.
 
@@ -25,7 +26,7 @@ sumo için yere sürtünecek kadar alçak yapılıyorlar, 1 cm basamakta ve enge
 
 | # | Parça | Adet | Birim (TL) | Toplam (TL) | Not |
 |---|---|---|---|---|---|
-| 1 | Pololu Zumo şasi kiti (motor hariç, ürün no 1418) | 1 | ~790 | 790 | Palet, dişliler, gövde |
+| 1 | Pololu Zumo şasi kiti (motor hariç, ürün no 1418) | 1 | ~930 | 930 | 98 × 86 × 39 mm; palet, dişliler, akrilik plaka. Türkiye'de stok belirsiz |
 | 2 | N20 6V 300 rpm mikro metal redüktörlü motor | 4 | ~175 | 700 | 2 takılı, 2 yedek (dişli kutusu kırılabiliyor) |
 | 3 | ESP32 DevKit V1 (WROOM-32, USB'li) | 2 | ~360 | 720 | 1 yedek; ters besleme ya da kısa devrede yanıyor |
 | 4 | TB6612FNG çift motor sürücü | 2 | ~180 | 360 | 1 yedek |
@@ -37,8 +38,8 @@ sumo için yere sürtünecek kadar alçak yapılıyorlar, 1 cm basamakta ve enge
 | 10 | MP1584 ayarlanabilir voltaj düşürücü (5 V'a ayarlanacak) | 2 | ~45 | 90 | ESP32 ve sensörleri besler; 1 yedek |
 | 11 | Üst kat: delikli pertinaks (~10 × 10 cm) + M3 aralayıcı/vida seti | 1+1 | ~50+~150 | 200 | Elektronik ve pil bu katta |
 | 12 | Bağlantı: erkek/dişi pin başlığı, jumper kablo seti, direnç seti (1k, 2k, 10k, 20k), makaron, JST/XT30 konnektör, çift taraflı köpük bant | – | – | ~450 | Kablolama |
-| | **Toplam** | | | **~5.010** | |
-| | **Kalan** | | | **~2.790** | Fiyat artışı ve yanan parçalar için pay; harcanmazsa TÜBİTAK'a iade edilir |
+| | **Toplam** | | | **~5.150** | |
+| | **Kalan** | | | **~2.650** | Fiyat artışı ve yanan parçalar için pay; harcanmazsa TÜBİTAK'a iade edilir |
 
 Test pisti (karton/köpük levha duvarlar, karton bardak koniler, 1 cm çıta, kontrplak rampa, halı parçası) ucuzdur
 ve teçhizat sayılmaz; bütçeye yazılmadan karşılanabilir (SIM2REAL.md bölüm 5).

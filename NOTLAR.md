@@ -89,3 +89,5 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
 - drqn.py: ısınma maskesi yalnız bölüm ortasından başlayan dizilerde.
 - Test kipi: her bölümün pisti, aracı ve bütün gürültüsü kendi tohumundan; politikalar birebir aynı koşulda karşılaştırılıyor.
 - Tohum aralıkları ve istatistik: ANALIZ_PLANI.md.
+- Ayar taraması (22 Aralık 2026, 15:40): Kaggle engel-ayar-{5e-4,1e-3,2e-3}-{250,1000}, her biri 3 profil × tohum 100-101, 5M adım.
+  Sonuç: `python3 tools/kaggle_job.py ayar-<lr>-<hedef> --wait` ile iner; karar kuralı ANALIZ_PLANI.md'de.

@@ -79,4 +79,4 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
 - Malzeme listesi (21 Aralık 2026): MALZEME_LISTESI.md. 4 tekerlekten çekişli N20 150 rpm + 43 mm tekerlek, TB6612, ESP32,
   2×HC-SR04, MPU6050, 2S 18650 + MP1584. Yaklaşık 5.250 TL çekirdek, ölçü aletleriyle 6.350 TL. Yazılıma pil gerilimi telafisi
   (motora sabit 6 V) ve 6,4 V kesme eklendi. Açık: teçhizat/sarf kalemi sorusu, 3D yazıcı erişimi, gerçek araç boyu.
-- GitHub (22 Aralık 2026): https://github.com/canakbass/engel-kacinma (public). Şasi: Pololu Zumo + 2×N20 300 rpm; sensör tutucu dil çubuğu + silikon, şablon montaj/sensor_sablonu_A4.pdf.
+- GitHub (22 Aralık 2026): https://github.com/canakbass/TriMind-DRQN (public). Şasi: Pololu Zumo + 2×N20 300 rpm; sensör tutucu dil çubuğu + silikon, şablon montaj/sensor_sablonu_A4.pdf.

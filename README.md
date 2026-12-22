@@ -1,11 +1,19 @@
-# DRQN topluluğuyla minimal sensörlü engel kaçınma
+# TriMind-DRQN
 
-**Ensemble Reinforcement Learning (ERL) Destekli Deep Recurrent Q-Network (DRQN) Mimarisine Dayalı, Minimal Sensör
-Konfigürasyonuna Sahip Adaptif Engel Kaçınma Algoritması** — TÜBİTAK 2209-A Üniversite Öğrencileri Araştırma Projesi.
+**Üç akıl, tek karar: kamerasız, lidarsız, yalnızca iki ultrasonik sensör ve bir IMU ile engel kaçınma.**
 
-~10 cm'lik bir araç yalnızca **iki ultrasonik mesafe sensörü ve bir 6 eksenli IMU** ile engellerden kaçınıyor. Farklı
-risk profilleriyle eğitilmiş üç DRQN (agresif, dengeli, konservatif) tek bir karara birleştiriliyor. **Dinamik güvenlik**
-yönteminde araç engele yaklaştıkça konservatif modelin söz hakkı artıyor, açık alanda agresif model öne çıkıyor.
+TriMind-DRQN, farklı karakterlerde eğitilmiş üç derin tekrarlayan Q-ağını (DRQN) tek bir sürücüye dönüştürür.
+**Agresif** ajan hızlı ilerlemek ister, **konservatif** ajan çarpmamayı önemser, **dengeli** ajan ikisinin arasındadır.
+**Dinamik güvenlik** birleştirmesi duruma göre söz hakkını değiştirir: açık alanda cesur ajan öne çıkar, engel
+yaklaştıkça temkinli ajanın ağırlığı artar.
+
+- Basamak, rampa, yan eğim, engebe ve koni slalomu içeren virajlı pistte **%76,3 başarı**. En iyi tekil modeli
+  **+8,7 puan** geçiyor (McNemar p ≈ 4·10⁻⁹) ve tohumlar arası sapması daha düşük.
+- Toplam 8 sayılık gözlem: 2 mesafe + 3 ivme + 3 açısal hız. LSTM belleği, tek bakışta görünmeyeni zaman içinde biriktiriyor.
+- Gerçek robota hazır: ESP32 yazılımı, otomatik kalibrasyon ve laptopta yalnız NumPy ile ~1 ms'de karar.
+
+> TÜBİTAK 2209-A Üniversite Öğrencileri Araştırma Projesi: *Ensemble Reinforcement Learning (ERL) Destekli Deep
+> Recurrent Q-Network (DRQN) Mimarisine Dayalı, Minimal Sensör Konfigürasyonuna Sahip Adaptif Engel Kaçınma Algoritması*
 
 ![Dinamik güvenlik topluluğu pisti çarpmadan bitiriyor (3 kat hızlı)](sonuclar_pist/gif/dinamik_guvenlik_3x.gif)
 

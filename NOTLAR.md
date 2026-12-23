@@ -102,3 +102,5 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
   son eğitim dikdörtgen gövdeyle tekrarlanacak; engel-son-0..4 (yuvarlak gövde) yalnız doğrulama pistlerinde prova sayılır.
 - Başvuruyla karşılaştırma: ANOVA sözü var (tohum düzeyinde tekrarlı ölçüm ANOVA eklenecek). Başvurudaki "topluluğun σQ'su tekilden düşük" hipotezi
   yazıldığı hâliyle sınanamaz: σQ modeller arası ölçü, tek modelde tanımsız.
+- Düzeltme (23 Aralık 2026): köşeli gövde için yeniden eğitim gerekmiyor (ölçüldü, ANALIZ_PLANI.md Sapmalar 1); engel-son-0..4 prova değil, asıl eğitim.
+  Basamak simülasyonda değişmiyor; gerçek pistte çıtanın iki yanına küçük eğim konacak.

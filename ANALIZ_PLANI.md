@@ -20,7 +20,7 @@ sonucuna bakılarak rakip seçilmez.
 | Eğitim uzunluğu | profil başına 5 milyon adım; son model kullanılır, ara modeller arasından seçim yapılmaz |
 | Test | tohum başına aynı 1000 pist (5.000.000–5.000.999); bütün politikalar aynı pist, aynı araç parametresi, aynı gürültü |
 | Ortamlar | pist (ana), koridor (ikincil, aynı simülatör ve ağ ayarı) |
-| Araç | 11 cm çaplı yuvarlak gövde (`yuvarlak11`). Şasi kesinleşmeden test pistleri açılmaz; ölçüler değişirse eğitim yeni ölçülerle tekrarlanır |
+| Araç | 11 cm çaplı yuvarlak gövde (`yuvarlak11`). Eğitim ve ana test bu gövdeyle; gerçek aracın gövdesiyle aynı test ikincil olarak tekrarlanır (bkz. Sapmalar) |
 | Öğrenme hızı, hedef ağ aralığı | 1e-3 ve 250; yalnız doğrulama pistlerinde seçildi, üç profil için ortak ([tarama](sonuclar/ayar_taramasi/tablo.md)) |
 
 Tohum aralıkları: eğitim 0–999, doğrulama 2.000.000+, sanal robot 3.000.000+, test 5.000.000+.
@@ -57,4 +57,8 @@ v0.1 ayarında kalınır (lr 2e-3, hedef ağ 250). Taramada kullanılan eğitim 
 
 ## Sapmalar
 
-(henüz yok)
+1. **23 Aralık 2026, test pistleri açılmadan:** gerçek araç dört tekerlekli ve köşeli (~11 × 10 cm) olacak. Plan bu durumda eğitimin
+   tekrarını istiyordu. Yuvarlak gövdeyle eğitilmiş modeller (tohum 100, 101) köşeli gövdeyle 300 doğrulama pistinde ölçüldü; başarı farkı
+   konservatifte +0,5 ± 4,1, dinamikte +1,2 ± 3,6 puan (pistler arası %95 aralık). Anlamlı bir düşüş görülmediği için eğitim tekrarlanmıyor;
+   ana test eğitimdeki gövdeyle, ikincil test gerçek gövdeyle yapılacak. Kesin ölçüler bundan belirgin farklı çıkarsa
+   aynı ölçüm yinelenir; doğrulama başarısı 5 puandan fazla düşerse eğitim yeni ölçülerle tekrarlanır.

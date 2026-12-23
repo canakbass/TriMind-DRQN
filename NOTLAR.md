@@ -91,3 +91,4 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
 - Tohum aralıkları ve istatistik: ANALIZ_PLANI.md.
 - Ayar taraması (22 Aralık 2026, 15:40): Kaggle engel-ayar-{5e-4,1e-3,2e-3}-{250,1000}, her biri 3 profil × tohum 100-101, 5M adım.
   Sonuç: `python3 tools/kaggle_job.py ayar-<lr>-<hedef> --wait` ile iner; karar kuralı ANALIZ_PLANI.md'de.
+- Tarama bitti (23 Aralık 2026): 1e-3 / 250 seçildi (%47,4; v0.1 ayarı %40,5). Tablo: sonuclar/ayar_taramasi/tablo.md. Son koşu tohumları 0-9.

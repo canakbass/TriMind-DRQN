@@ -20,7 +20,7 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--steps", type=int, default=5_000_000, help="toplam ortam geçişi")
     p.add_argument("--n-envs", type=int, default=64)
-    p.add_argument("--lr", type=float, default=2e-3)
+    p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--gamma", type=float, default=0.97)
     p.add_argument("--hid", type=int, default=64)
     p.add_argument("--seq-len", type=int, default=40)

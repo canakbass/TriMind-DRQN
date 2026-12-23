@@ -1,7 +1,7 @@
 # Analiz planı
 
 Bu dosya, son test koşusundan **önce** depoya konur. Test pistlerine (tohum 5.000.000+) plan donmadan bakılmaz.
-Aşağıda "karar bekliyor" yazan yerler dolunca plan donar; sonraki her değişiklik "Sapmalar" bölümüne yazılır.
+Plan 23 Aralık 2026'da, son eğitimden önce donduruldu; sonraki her değişiklik "Sapmalar" bölümüne yazılır.
 
 ## Soru
 
@@ -20,8 +20,8 @@ sonucuna bakılarak rakip seçilmez.
 | Eğitim uzunluğu | profil başına 5 milyon adım; son model kullanılır, ara modeller arasından seçim yapılmaz |
 | Test | tohum başına aynı 1000 pist (5.000.000–5.000.999); bütün politikalar aynı pist, aynı araç parametresi, aynı gürültü |
 | Ortamlar | pist (ana), koridor (ikincil, aynı simülatör ve ağ ayarı) |
-| Araç | karar bekliyor (şasi); ölçüler `sim.py` içindeki `AracConfig`'te |
-| Öğrenme hızı, hedef ağ aralığı | karar bekliyor; yalnız doğrulama pistlerinde (2.000.000+) taranır, üç profil için ortak tek ayar |
+| Araç | 11 cm çaplı yuvarlak gövde (`yuvarlak11`). Şasi kesinleşmeden test pistleri açılmaz; ölçüler değişirse eğitim yeni ölçülerle tekrarlanır |
+| Öğrenme hızı, hedef ağ aralığı | 1e-3 ve 250; yalnız doğrulama pistlerinde seçildi, üç profil için ortak ([tarama](sonuclar/ayar_taramasi/tablo.md)) |
 
 Tohum aralıkları: eğitim 0–999, doğrulama 2.000.000+, sanal robot 3.000.000+, test 5.000.000+.
 

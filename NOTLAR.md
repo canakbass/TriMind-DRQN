@@ -96,3 +96,9 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
   Sıradaki: 15M adımlık konservatif (tohum 0-4), sonra doğrulama; test pistleri (5.000.000+) şasi kesinleşince.
 - Mekanik uyarı: iki tekerlekli yuvarlak gövde dik kenarlı 1 cm çıtayı çıkamaz (43 mm tekerde gereken sürtünme katsayısı ~1,6; h/r'den hesap).
   Çözüm adayları: çıtanın kenarlarını eğimli yapmak, çıtayı ~5 mm'ye indirmek ya da dört tekerden çekiş.
+- Karar (23 Aralık 2026): araç DÖRT tekerlekli olacak (öncelik 3D baskı, olmazsa hazır 4WD şasi). Durağan denge hesabı, dik 1 cm basamakta
+  gereken sürtünme (ön / arka teker): 43 mm teker + 48 mm aks arası 0,37 / çıkamıyor; aynı araç 5 mm basamakta 0,28 / 0,60; 65 mm teker + 115 mm aks arası
+  1 cm'de 0,35 / 0,57. Küçük dört tekerde darboğaz arka teker. Dış ölçü ~9 × 9 cm, köşeler 11 cm'lik dairenin dışında (yarıçap ~64 mm):
+  son eğitim dikdörtgen gövdeyle tekrarlanacak; engel-son-0..4 (yuvarlak gövde) yalnız doğrulama pistlerinde prova sayılır.
+- Başvuruyla karşılaştırma: ANOVA sözü var (tohum düzeyinde tekrarlı ölçüm ANOVA eklenecek). Başvurudaki "topluluğun σQ'su tekilden düşük" hipotezi
+  yazıldığı hâliyle sınanamaz: σQ modeller arası ölçü, tek modelde tanımsız.

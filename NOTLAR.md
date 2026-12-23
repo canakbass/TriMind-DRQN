@@ -92,3 +92,7 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
 - Ayar taraması (22 Aralık 2026, 15:40): Kaggle engel-ayar-{5e-4,1e-3,2e-3}-{250,1000}, her biri 3 profil × tohum 100-101, 5M adım.
   Sonuç: `python3 tools/kaggle_job.py ayar-<lr>-<hedef> --wait` ile iner; karar kuralı ANALIZ_PLANI.md'de.
 - Tarama bitti (23 Aralık 2026): 1e-3 / 250 seçildi (%47,4; v0.1 ayarı %40,5). Tablo: sonuclar/ayar_taramasi/tablo.md. Son koşu tohumları 0-9.
+- Son eğitim (23 Aralık 2026, 21:28): Kaggle engel-son-{0..4}; iş k tohum 2k ve 2k+1'i eğitir (pist, IMU'suz pist, koridor × 3 profil, 5M adım).
+  Sıradaki: 15M adımlık konservatif (tohum 0-4), sonra doğrulama; test pistleri (5.000.000+) şasi kesinleşince.
+- Mekanik uyarı: iki tekerlekli yuvarlak gövde dik kenarlı 1 cm çıtayı çıkamaz (43 mm tekerde gereken sürtünme katsayısı ~1,6; h/r'den hesap).
+  Çözüm adayları: çıtanın kenarlarını eğimli yapmak, çıtayı ~5 mm'ye indirmek ya da dört tekerden çekiş.

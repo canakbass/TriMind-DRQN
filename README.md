@@ -117,7 +117,8 @@ modeller/         eğitilmiş modeller (npz; robot_modeli = robotta kullanılan)
 sonuclar/v0.1/    ilk deneyler: tablo, grafik, GIF ve videolar
 tests/            pytest testleri ve uçtan uca deneme
 tools/            bulutta (Kaggle) eğitim işi gönderme aracı
-montaj/           1:1 ölçekli sensör tutucu şablonu
+montaj/govde/     3D baskı dört tekerlekli gövde (parametrik çizim, STL, STEP)
+montaj/           1:1 ölçekli sensör tutucu şablonu (hazır şasi kullanılırsa)
 ANALIZ_PLANI.md   son koşunun önceden yazılmış planı
 NOTLAR.md         kararlar ve ölçümler, tarihli
 ```

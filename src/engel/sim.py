@@ -47,8 +47,9 @@ class AracConfig:
 
 ARACLAR = {
     "yuvarlak11": AracConfig(),
-    # 3D baskı dört teker (43 mm teker, aks arası ~46, iz ~85 mm): GEÇİCİ ölçüler, gövde çizilince kesinleşecek
-    "dortteker11": AracConfig(ad="dortteker11", sekil="dikdortgen", boy=0.11, en=0.10, sensor_x=0.05, sensor_y=0.022),
+    # 3D baskı dört teker; ölçüler montaj/govde/govde.py çıktısından (iz 79 mm: v = w * iz / 2)
+    "dortteker11": AracConfig(ad="dortteker11", sekil="dikdortgen", boy=0.106, en=0.098, merkez_x=0.0027, sensor_x=0.050, sensor_y=0.0258,
+                              sensor_h=0.054, v_donus=0.071),
     # sipariş edilirse ölçülüp güncellenecek; palet dönüşünde iç palet durur: v = w * iz/2
     "paletli16": AracConfig(ad="paletli16", sekil="dikdortgen", boy=0.16, en=0.15, sensor_x=0.075, sensor_y=0.025,
                             sensor_h=0.06, v_donus=0.10),

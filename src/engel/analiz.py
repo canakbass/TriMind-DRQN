@@ -1,9 +1,11 @@
 """Tohum düzeyinde istatistik: python -m engel.analiz out/test_pist --out sonuclar/pist
+İki eğitim düzeni (ör. IMU'lu ve IMU'suz): python -m engel.analiz out/test_pist --karsi out/test_imusuz --out sonuclar/imu
 
 Bağımsız tekrar birimi EĞİTİM TOHUMUDUR; aynı pistler her tohumda yeniden kullanıldığı için pistler bağımsız örnek sayılmaz.
 Ana karşılaştırma önceden sabittir (ANALIZ_PLANI.md): dinamik - konservatif, başarı oranı.
   - tohum başına eşli fark, eşli t-testi (iki yönlü), %95 güven aralığı; yanında Wilcoxon işaretli sıra
   - önyükleme aralığı: tohumlar ve pistler birlikte yeniden örneklenir
+  - ANOVA (başvurudaki söz): tohumlar tekrarlı ölçüm; üç tekil + üç topluluk yöntemi, Greenhouse-Geisser düzeltmeli
   - ikincil karşılaştırmalar (sabit liste, IKINCIL): aynı test, Holm düzeltmesi
   - 'uc_konservatif' tohumlar arasında model paylaştığı için teste girmez, yalnız betimlenir
 """
@@ -22,6 +24,9 @@ IKINCIL = [("dinamik", "kural"), ("dinamik", "ortalama"), ("dinamik", "en_yakin_
            ("dinamik", "dinamik_norm"), ("dinamik", "dinamik_suzgec"), ("ortalama", "konservatif"), ("en_yakin_ikili", "konservatif")]
 
 
+ANOVA_POL = ["agresif", "dengeli", "konservatif", "ortalama", "en_yakin_ikili", "dinamik"]
+
+
 def esli_test(a, b):
     """a, b: (S,) tohum başarıları. Fark a-b."""
     d = np.asarray(a) - np.asarray(b); S = len(d)
@@ -33,6 +38,18 @@ def esli_test(a, b):
     else:
         r.update(t=None, sd=S - 1, p=None, ga95=None, p_wilcoxon=None)
     return r
+
+
+def tekrarli_anova(X):
+    """X: (S, K) tohum x politika başarıları. Tekrarlı ölçüm ANOVA, Greenhouse-Geisser düzeltmeli p."""
+    X = np.asarray(X, float); S, K = X.shape
+    m = X.mean(); ss_p = S * ((X.mean(0) - m) ** 2).sum()
+    E = X - X.mean(0) - X.mean(1, keepdims=True) + m
+    d1, d2 = K - 1, (K - 1) * (S - 1)
+    F = (ss_p / d1) / ((E ** 2).sum() / d2)
+    C = np.cov(X.T); P = np.eye(K) - 1 / K; C = P @ C @ P                    # çift merkezlenmiş kovaryans
+    eps = float(np.clip(np.trace(C) ** 2 / (d1 * (C ** 2).sum()), 1 / d1, 1))
+    return dict(F=float(F), sd=[d1, d2], epsilon=eps, p=float(stats.f.sf(F, d1, d2)), p_gg=float(stats.f.sf(F, d1 * eps, d2 * eps)))
 
 
 def onyukleme(A, B, n=10_000, seed=0):
@@ -80,6 +97,8 @@ def analiz(d):
         for t, h in zip(g, holm([t["p"] for t in g])):
             t["p_holm"] = h
         R["ikincil"] = T
+    if S > 1 and all(p in pol for p in ANOVA_POL):
+        R["anova"] = tekrarli_anova(np.stack([basari[p].mean(1) for p in ANOVA_POL], 1))
     return R
 
 
@@ -100,11 +119,31 @@ def markdown(R):
         for t in R["ikincil"]:
             ga = t["ga95"] or [None, None]
             L.append(f"| {t['karsilastirma']} | {t['fark']:+.3f} | [{f(ga[0])}, {f(ga[1])}] | {pf(t['p'])} | {pf(t.get('p_holm'))} |")
+    if "anova" in R:
+        v = R["anova"]
+        L += ["", f"Tekrarlı ölçüm ANOVA (üç tekil + üç topluluk, tohum düzeyinde): F({v['sd'][0]}, {v['sd'][1]}) = {v['F']:.1f}, "
+                  f"ε = {v['epsilon']:.2f}, p = {pf(v['p_gg'])} (Greenhouse-Geisser)."]
     zn = sorted({z for r in R["tablo"].values() for z in r["carpisma_yeri"]})
     if zn:
         L += ["", "Çarpışma yerleri (bütün tohumların toplamı):", "", "| Politika | " + " | ".join(zn) + " |", "|---" * (len(zn) + 1) + "|"]
         L += [f"| {ETIKET.get(p, p)} | " + " | ".join(str(r["carpisma_yeri"].get(z, 0)) for z in zn) + " |" for p, r in R["tablo"].items()]
     return "\n".join(L) + "\n"
+
+
+def iki_duzen(d1, d2):
+    """Aynı pistlerde iki ayrı eğitim düzeni: politika başına tohum düzeyinde Welch testi (modeller bağımsız eğitildi)."""
+    (p1, s1, *_, c1), (p2, s2, *_, c2) = yukle(d1), yukle(d2)
+    if any(c1["komut"][k] != c2["komut"][k] for k in ("seed0", "bolum", "env", "arac")):
+        raise SystemExit("iki klasör aynı pistlerde üretilmemiş")
+    R = {}
+    for p in [p for p in p1 if p in p2 and p != "kural"]:
+        a, b = (s1[p] == 0).mean(1), (s2[p] == 0).mean(1); t = stats.ttest_ind(a, b, equal_var=False); ci = t.confidence_interval()
+        R[p] = dict(basari=[float(a.mean()), float(b.mean())], fark=float(a.mean() - b.mean()), ga95=[float(ci.low), float(ci.high)], p=float(t.pvalue), n=[len(a), len(b)])
+    L = [f"{d1} − {d2} (politika başına Welch t-testi, tohum düzeyinde; düzeltmesiz, betimleyici)", "",
+         "| Politika | Birinci | İkinci | Fark | %95 GA | p |", "|---|---|---|---|---|---|"]
+    for p, r in R.items():
+        L.append(f"| {ETIKET.get(p, p)} | {r['basari'][0]:.3f} | {r['basari'][1]:.3f} | {r['fark']:+.3f} | [{r['ga95'][0]:.3f}, {r['ga95'][1]:.3f}] | {r['p']:.2g} |")
+    return R, "\n".join(L) + "\n"
 
 
 def grafik(R, yol):
@@ -127,12 +166,16 @@ def grafik(R, yol):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("dir", help="degerlendir çıktısı")
+    p.add_argument("--karsi", help="aynı pistlerde ikinci eğitim düzeninin çıktısı")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    R = analiz(a.dir); md = markdown(R)
+    if a.karsi:
+        R, md = iki_duzen(a.dir, a.karsi)
+    else:
+        R = analiz(a.dir); md = markdown(R); grafik(R, os.path.join(a.out, "basari.png"))
     json.dump(R, open(os.path.join(a.out, "analiz.json"), "w"), indent=1, ensure_ascii=False)
-    open(os.path.join(a.out, "tablo.md"), "w").write(md); grafik(R, os.path.join(a.out, "basari.png"))
+    open(os.path.join(a.out, "tablo.md"), "w").write(md)
     print(md)
 
 

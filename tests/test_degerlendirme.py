@@ -2,7 +2,7 @@
 import os
 import numpy as np, pytest
 from scipy import stats
-from engel.analiz import esli_test, holm, onyukleme
+from engel.analiz import esli_test, holm, onyukleme, tekrarli_anova
 from engel.degerlendir import KuralPolitikasi, bolumleri_oyna, tohum_listesi
 from engel.politika import EnsemblePolicy, NumpyDRQN, combine, dynamic_weights, normalize_raw, obs_to_raw, W_TURN, US_MAX
 from engel.sim import ARACLAR, SimConfig, make_env
@@ -69,6 +69,14 @@ def test_istatistik():
     assert r["p"] == pytest.approx(s.pvalue) and r["t"] == pytest.approx(s.statistic)
     ci = s.confidence_interval(); assert r["ga95"] == pytest.approx([ci.low, ci.high])
     assert holm([.01, .04, .03]) == pytest.approx([.03, .06, .06])
+
+
+def test_tekrarli_anova():
+    """İki koşulda F = t^2; bilinen örnekte kareler toplamı elle hesapla aynı."""
+    r = np.random.default_rng(1); X = r.normal(size=(10, 2)); a = tekrarli_anova(X); t = stats.ttest_rel(X[:, 0], X[:, 1])
+    assert a["F"] == pytest.approx(t.statistic ** 2) and a["p_gg"] == pytest.approx(t.pvalue) and a["epsilon"] == pytest.approx(1)
+    a = tekrarli_anova([[1, 2, 4], [2, 3, 3], [3, 3, 5]])                  # elle: KT_politika = 56/9, KT_hata = 16/9
+    assert a["F"] == pytest.approx(7) and a["sd"] == [2, 4]
 
 
 def test_onyukleme_ortak_pist_etkisini_saymaz():

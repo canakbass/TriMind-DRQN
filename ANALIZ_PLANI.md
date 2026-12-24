@@ -33,6 +33,7 @@ v0.1 ayarında kalınır (lr 2e-3, hedef ağ 250). Taramada kullanılan eğitim 
 
 - Bağımsız tekrar birimi **eğitim tohumudur** (n = 10). Pistler tohumlar arasında ortaktır, bağımsız örnek sayılmaz.
 - Ana test: tohum başına başarı farkında iki yönlü eşli t-testi, α = 0,05, %95 güven aralığı.
+- Başvuruda söz verilen ANOVA: üç tekil + üç topluluk yöntemi, tohumlar tekrarlı ölçüm, Greenhouse-Geisser düzeltmeli.
 - Yanında her zaman verilenler: Wilcoxon işaretli sıra testi, tohum ve pistin birlikte yeniden örneklendiği önyükleme aralığı.
 - İkincil karşılaştırmalar (`analiz.py` içindeki `IKINCIL` listesi, 8 adet) Holm düzeltmesiyle verilir.
 - Anlamlı çıkmayan ya da ters çıkan sonuç da aynı tabloda yayımlanır.
@@ -60,5 +61,6 @@ v0.1 ayarında kalınır (lr 2e-3, hedef ağ 250). Taramada kullanılan eğitim 
 1. **23 Aralık 2026, test pistleri açılmadan:** gerçek araç dört tekerlekli ve köşeli (~11 × 10 cm) olacak. Plan bu durumda eğitimin
    tekrarını istiyordu. Yuvarlak gövdeyle eğitilmiş modeller (tohum 100, 101) köşeli gövdeyle 300 doğrulama pistinde ölçüldü; başarı farkı
    konservatifte +0,5 ± 4,1, dinamikte +1,2 ± 3,6 puan (pistler arası %95 aralık). Anlamlı bir düşüş görülmediği için eğitim tekrarlanmıyor;
-   ana test eğitimdeki gövdeyle, ikincil test gerçek gövdeyle yapılacak. Kesin ölçüler bundan belirgin farklı çıkarsa
+   Gövde çizilince (24 Aralık 2026, `dortteker11`) aynı pistlerde yinelendi: konservatif %74,5 (yuvarlak %72,8), dinamik %80,0 (yuvarlak %76,2).
+   Ana test eğitimdeki gövdeyle, ikincil test gerçek gövdeyle yapılacak. Kesin ölçüler bundan belirgin farklı çıkarsa
    aynı ölçüm yinelenir; doğrulama başarısı 5 puandan fazla düşerse eğitim yeni ölçülerle tekrarlanır.

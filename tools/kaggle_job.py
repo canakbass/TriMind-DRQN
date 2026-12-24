@@ -63,7 +63,19 @@ def sh(args, timeout=300):
         return subprocess.CompletedProcess(args, 124, "", "zaman asimi")
 
 
-def wait_and_fetch(slug, d):
+def indir(slug, out, desen, deneme=8):
+    """Çıktıyı indir; bağlantı koparsa kaldığı yerden yeniden dene. Tamamlanamazsa hata ver."""
+    os.makedirs(out, exist_ok=True)
+    for k in range(deneme):
+        r = sh(["kaggle", "kernels", "output", slug, "-p", out, "--page-size", "200", "--file-pattern", desen], timeout=600)
+        if r.returncode == 0:
+            return
+        print(f"indirme koptu ({k + 1}/{deneme}):", (r.stdout + r.stderr).strip().splitlines()[-1][:200], flush=True)
+        time.sleep(5 * (k + 1))
+    raise SystemExit(f"{slug}: çıktı eksik indi")
+
+
+def wait_and_fetch(slug, d, desen=".*"):
     while True:
         r = sh(["kaggle", "kernels", "status", slug])
         s = r.stdout.strip().splitlines()
@@ -73,10 +85,7 @@ def wait_and_fetch(slug, d):
         print(time.strftime("%H:%M:%S"), s or "(durum alinamadi)", flush=True)
         time.sleep(30)
     out = os.path.join(d, "cikti")
-    subprocess.run(["rm", "-rf", out]); os.makedirs(out)
-    r = sh(["kaggle", "kernels", "output", slug, "-p", out], timeout=1800)
-    if r.returncode:
-        print("indirme hatasi:", r.stdout[-500:], r.stderr[-500:], flush=True)
+    indir(slug, out, desen)
     for f in glob.glob(os.path.join(out, "*.log")):
         try:
             text = "".join(e.get("data", "") for e in json.load(open(f)))
@@ -98,6 +107,7 @@ def main():
     p.add_argument("--push", action="store_true")
     p.add_argument("--wait", action="store_true")
     p.add_argument("--source", action="append", default=[], help="girdi olarak bağlanacak kernel (kullanici/slug)")
+    p.add_argument("--desen", default=".*", help="yalnız bu düzenli ifadeye uyan çıktılar insin")
     a = p.parse_args()
     if not USER:
         raise SystemExit("Kaggle kullanıcı adı yok: KAGGLE_USERNAME ayarla ya da ~/.kaggle/kaggle.json oluştur")
@@ -117,7 +127,7 @@ def main():
         print((r.stdout + r.stderr).strip().splitlines()[-1])
         time.sleep(15)
     if a.wait:
-        wait_and_fetch(slug, d)
+        wait_and_fetch(slug, d, a.desen)
 
 
 if __name__ == "__main__":

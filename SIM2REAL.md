@@ -38,7 +38,7 @@ ESP32 (robotta)                         Laptop (canli/kontrol.py)
 
 - İki ultrasonik sensör önde, **±15°** açıyla dışa bakacak (sol sensör 15° sola, sağ sensör 15° sağa).
   Simülasyonda ±30° denendi, önde kör bölge bıraktığı için pistte başarı düştü (%58 → %25, kural ajanıyla); modeller ±15°'yle eğitildi.
-- Sensörler aracın merkezinden ~4,5 cm önde, yerden 3–5 cm yukarıda; zemine yankı yapmasın diye hafif yukarı bakabilir.
+- 3D baskı gövdede (`montaj/govde/`) sensör yerleri hazır: merkezden 5 cm önde, yerden 5,4 cm. Hazır şaside merkezden ~4,5 cm önde, yerden 3–5 cm yukarıda; zemine yankı yapmasın diye hafif yukarı bakabilir.
 - MPU6050'nin takılış yönü önemli değil (kalibrasyon bulur) ama **sıkı** bağlanmalı; oynayan çip jiroyu bozar.
 
 ## 2. Yazılımı yükleme
@@ -101,7 +101,7 @@ $P canli/kontrol.py            # gerçek deneme
 | Şerit | 3–4 şerit, her biri 2,4–2,8 m boy, 50–70 cm en; uçlarda U dönüşü | Karton/köpük levha duvarlar (≥10 cm yükseklik, ultrasonik görsün) |
 | Trafik konileri | r = 3,5 cm, 45 cm arayla, orta çizgiden ±0,1·şerit eni sağa-sola | Ters çevrilmiş karton bardak (~7 cm çap) |
 | Kutular (boş yuvalar) | 6–12 cm kenarlı, yanında en az 20 cm geçit | Küçük karton kutular |
-| Dik engel (10 cm → 1 cm) | 1 cm basamak; araç 35°'den yatık yaklaşırsa takılır | 1 cm çıta / tahta şerit |
+| Dik engel (10 cm → 1 cm) | 1 cm basamak; araç 35°'den yatık yaklaşırsa takılır | 1 cm çıta; iki yanına küçük eğim (küçük tekerler dik kenarı çıkamıyor) |
 | Dik eğim (çıkış + iniş) | 10–20°, 30 cm çıkış + 10 cm düzlük + 30 cm iniş | Karton/kontrplak rampa |
 | Yan eğim | 8–15°, 60 cm | Bir kenarı takozla kaldırılmış levha |
 | Engebeli arazi | 60 cm | Halı/keçe altına kablo, kalem, çubuk |

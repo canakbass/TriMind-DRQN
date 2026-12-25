@@ -10,6 +10,8 @@ Tohum aralıkları (karışmasın diye sabit): eğitim 0-999 · doğrulama 2.000
 · sanal robot 3.000.000+ · test 5.000.000+ (yalnız son koşu, bkz. ANALIZ_PLANI.md)
 """
 import argparse, json, os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # her işlem tek iş parçacığı: işlemler birbirini yavaşlatmasın (numpy'den önce)
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 import numpy as np

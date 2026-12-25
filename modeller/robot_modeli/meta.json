@@ -1,10 +1,17 @@
 {
  "secilen_tohum": 2,
- "secim": "ayrı doğrulama bölümlerinde (2.000.000+) en yüksek dinamik güvenlik başarısı",
+ "secim": "300 doğrulama pistinde (2000000+) en yüksek dinamik güvenlik başarısı",
  "dogrulama_basari": {
-  "s0": 0.7566666666666667,
-  "s1": 0.7633333333333333,
-  "s2": 0.78
+  "0": 0.7666666666666667,
+  "1": 0.79,
+  "2": 0.82,
+  "3": 0.7033333333333334,
+  "4": 0.72,
+  "5": 0.74,
+  "6": 0.78,
+  "7": 0.76,
+  "8": 0.7533333333333333,
+  "9": 0.8
  },
  "yontem": "dinamik",
  "modeller": [
@@ -12,6 +19,22 @@
   "dengeli",
   "konservatif"
  ],
+ "arac": {
+  "ad": "dortteker11",
+  "sekil": "dikdortgen",
+  "yaricap": 0.055,
+  "boy": 0.106,
+  "en": 0.098,
+  "merkez_x": 0.0027,
+  "sensor_x": 0.05,
+  "sensor_y": 0.0258,
+  "sensor_aci_derece": 15.0,
+  "sensor_h": 0.054,
+  "v_ileri": 0.2,
+  "v_donus": 0.071,
+  "w_donus": 1.8
+ },
+ "dt": 0.1,
  "gozlem": {
   "sira": [
    "us_sol_m",
@@ -28,20 +51,11 @@
    "ivme": 9.81,
    "jiro": 1.8
   },
-  "eksen": "gövde: x ileri, y sol, z yukarı; ivmeölçer dururken az=+g; sola dönüşte gz>0; burun yukarı eğimde ax>0"
+  "eksen": "gövde: x ileri, y sol, z yukarı; dururken az=+g; sola dönüşte gz>0; burun yukarı eğimde ax>0"
  },
  "eylem": [
   "ileri",
   "sol",
   "sag"
- ],
- "arac": {
-  "dt": 0.1,
-  "v_ileri": 0.2,
-  "v_donus": 0.06,
-  "w_donus": 1.8,
-  "yaricap": 0.055,
-  "sensor_aci_derece": 15.0,
-  "sensor_ofset": 0.045
- }
+ ]
 }

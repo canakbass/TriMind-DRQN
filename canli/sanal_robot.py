@@ -48,7 +48,7 @@ class KalibSahnesi:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--port", type=int, default=PORT)
-    p.add_argument("--arac", default="yuvarlak11", choices=list(ARACLAR))
+    p.add_argument("--arac", default="dortteker11", choices=list(ARACLAR))
     p.add_argument("--montaj", default="+X,+Y,+Z", help="gövde x,y,z = çip ekseni, ör. -Y,-Z,+X")
     p.add_argument("--tohum0", type=int, default=3_000_000, help="bölüm i için ortam tohumu = tohum0 + i")
     p.add_argument("--gercek-zaman", action="store_true")

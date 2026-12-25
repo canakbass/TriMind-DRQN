@@ -107,3 +107,4 @@ Karar laptopta: ESP32 sensör okur/motor sürer, UDP 10 Hz; laptop NumPy toplulu
 - 24 Aralık 2026: son eğitim bitti, 90 model indi (kaggle/jobs/son-*). Tekil doğrulama ortalamaları (10 tohum): pist konservatif %69,2, dengeli %48,4,
   agresif %8,1; IMU'suz konservatif %54,3; koridor konservatif %76,9. 15M konservatif: engel-uzun-{0,1}.
 - Dört teker gövde çizildi (montaj/govde/govde.py): 106 × 98 × 82 mm, yerden 13,5 mm; parça ölçüleri varsayım, gelince deneme_parcasi.stl ile denenecek.
+- 25 Aralık 2026: doğrulama sonuçları sonuclar/dogrulama/ altında. Test koşusu: Kaggle engel-test-{0..4} (parça k: pist 5.000.000 + 200k), liste ANALIZ_PLANI.md'de.

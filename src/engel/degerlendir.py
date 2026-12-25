@@ -4,6 +4,7 @@ python -m engel.degerlendir --modeller out/pist --tohumlar 0-9 --env pist --bolu
 
 --modeller klasöründe <profil>_s<tohum>/model.npz beklenir. Her tohum için bir npz yazar: <politika>__{sonuc,adim,ilerleme,bolge}.
 sonuc: 0 başarı, 1 çarpışma, 2 süre doldu.
+Uzun test parçalara bölünebilir (ardışık --seed0 aralıkları); parçalar sonra: python -m engel.degerlendir --birlestir p0 p1 ... --out tam
 
 Tohum aralıkları (karışmasın diye sabit): eğitim 0-999 · doğrulama 2.000.000+ (ayar seçimi, robota konacak model)
 · sanal robot 3.000.000+ · test 5.000.000+ (yalnız son koşu, bkz. ANALIZ_PLANI.md)
@@ -75,6 +76,27 @@ def _is(a):
     return tohum, ad, seeds[0], bolumleri_oyna(politika_kur(klasor, tohum, ad, tohumlar), seeds, env_kind, arac, **ek)
 
 
+def birlestir(dirs, out):
+    """Aynı ayarla, ardışık pist aralıklarında koşulmuş parçaları tek çıktıda topla."""
+    C = sorted(((json.load(open(os.path.join(d, "config.json"))), d) for d in dirs), key=lambda x: x[0]["komut"]["seed0"])
+    ayar = lambda c: {**{k: v for k, v in c["komut"].items() if k not in ("seed0", "bolum", "out", "parca", "isci")}, "sim": c["sim"]}
+    bek = C[0][0]["komut"]["seed0"]
+    for c, d in C:
+        if ayar(c) != ayar(C[0][0]):
+            raise SystemExit(f"{d}: ayarlar farklı")
+        if c["komut"]["seed0"] != bek:
+            raise SystemExit(f"{d}: pist aralığı ardışık değil ({bek} bekleniyordu)")
+        bek += c["komut"]["bolum"]
+    os.makedirs(out, exist_ok=True)
+    for t in tohum_listesi(C[0][0]["komut"]["tohumlar"]):
+        Z = [np.load(os.path.join(d, f"tohum{t}.npz")) for _, d in C]
+        np.savez_compressed(os.path.join(out, f"tohum{t}.npz"),
+                            **{k: sum(z[k] for z in Z) if k.endswith("__sigma_q") else np.concatenate([z[k] for z in Z]) for k in Z[0].files})
+    c = C[0][0]; c["komut"].update(bolum=bek - c["komut"]["seed0"], out=out)
+    json.dump(c, open(os.path.join(out, "config.json"), "w"), indent=1, ensure_ascii=False)
+    print(f"{len(C)} parça birleşti: {c['komut']['bolum']} pist")
+
+
 def tohum_listesi(s):
     if "-" in s:
         a, b = s.split("-"); return list(range(int(a), int(b) + 1))
@@ -83,7 +105,8 @@ def tohum_listesi(s):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--modeller", required=True)
+    p.add_argument("--modeller")
+    p.add_argument("--birlestir", nargs="+", metavar="KLASOR")
     p.add_argument("--tohumlar", default="0-9")
     p.add_argument("--env", default="pist", choices=ENV_KINDS)
     p.add_argument("--arac", default="yuvarlak11", choices=list(ARACLAR))
@@ -95,6 +118,11 @@ def main():
     p.add_argument("--isci", type=int, default=os.cpu_count())
     p.add_argument("--out", required=True)
     a = p.parse_args()
+    if a.birlestir:
+        return birlestir(a.birlestir, a.out)
+    if not a.modeller:
+        p.error("--modeller gerekli")
+    del a.birlestir
     T = tohum_listesi(a.tohumlar); os.makedirs(a.out, exist_ok=True)
     ek = dict(imu_kapali=True) if a.imu_kapali else {}
     parcalar = [range(a.seed0 + i, a.seed0 + min(i + a.parca, a.bolum)) for i in range(0, a.bolum, a.parca)]

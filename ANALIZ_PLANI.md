@@ -48,6 +48,24 @@ v0.1 ayarında kalınır (lr 2e-3, hedef ağ 250). Taramada kullanılan eğitim 
 | `dinamik_suzgec`: kapı son 3 okumanın en küçüğüne bakar | Yankı kaybında kapının agresife kayması ne kadar zarar veriyor? |
 | IMU'suz eğitim (yalnız ultrasonik), 3 profil × 10 tohum | IMU'nun katkısı var mı? |
 
+## Test koşusu
+
+Bütün eğitimler ve doğrulama bitti (25 Aralık 2026); test pistleri aşağıdaki listeyle bir kez açılır. Koşu yalnız teknik nedenle (çökme) ve
+aynı komutla yinelenebilir. 1000 pist, 200'lük beş parça hâlinde koşulur ve birleştirilir (sonucu değiştirmez).
+
+| Çıktı | Modeller | Ortam, araç | Politikalar |
+|---|---|---|---|
+| `pist` (ana) | pist, tohum 0–9 | pist, `yuvarlak11` | hepsi |
+| `dortteker` | pist, tohum 0–9 | pist, `dortteker11` | kural, konservatif, dinamik |
+| `imusuz` | IMU'suz, tohum 0–9 | pist, IMU kapalı | üç tekil, ortalama, en yakın ikili, dinamik |
+| `koridor` | koridor, tohum 0–9 | koridor | hepsi |
+| `uzun` | 15 milyon adım, tohum 0–4 | pist | konservatif |
+
+Testten önce doğrulama pistlerinde görülenler ([tablolar](sonuclar/dogrulama/)); ana hipotez bunlara göre değiştirilmedi:
+dinamik − konservatif pistte +4,7 puan (p = 0,003), koridorda −1,6 puan. Üç konservatif modelin ortalaması (%75,7) ve 15 milyon adımlık tek
+konservatif (%74.5, 5 tohum) pistte dinamiğe (%73,9) denk ya da biraz üstünde: kazancın farklı karakterlerden değil, daha çok eğitim ve model
+kullanmaktan gelmesi olası. Testte bu iki karşılaştırma da raporlanacak.
+
 ## Gerçek robot
 
 - Üç politika: dinamik, konservatif, kural. Robota konan modeller doğrulama pistlerinde seçilir (`disa_aktar.py`).
@@ -60,7 +78,7 @@ v0.1 ayarında kalınır (lr 2e-3, hedef ağ 250). Taramada kullanılan eğitim 
 
 1. **23 Aralık 2026, test pistleri açılmadan:** gerçek araç dört tekerlekli ve köşeli (~11 × 10 cm) olacak. Plan bu durumda eğitimin
    tekrarını istiyordu. Yuvarlak gövdeyle eğitilmiş modeller (tohum 100, 101) köşeli gövdeyle 300 doğrulama pistinde ölçüldü; başarı farkı
-   konservatifte +0,5 ± 4,1, dinamikte +1,2 ± 3,6 puan (pistler arası %95 aralık). Anlamlı bir düşüş görülmediği için eğitim tekrarlanmıyor;
+   konservatifte +0,5 ± 4,1, dinamikte +1,2 ± 3,6 puan (pistler arası %95 aralık). Anlamlı bir düşüş görülmediği için eğitim tekrarlanmıyor.
    Gövde çizilince (24 Aralık 2026, `dortteker11`) aynı pistlerde yinelendi: konservatif %74,5 (yuvarlak %72,8), dinamik %80,0 (yuvarlak %76,2).
    Ana test eğitimdeki gövdeyle, ikincil test gerçek gövdeyle yapılacak. Kesin ölçüler bundan belirgin farklı çıkarsa
    aynı ölçüm yinelenir; doğrulama başarısı 5 puandan fazla düşerse eğitim yeni ölçülerle tekrarlanır.

@@ -21,20 +21,20 @@ yanına küçük eğim konur. Alüminyum mini sumo gövdeleri **uygun değil**: 
 
 ## Liste
 
-Fiyat ve stoklar 25 Aralık 2026'da ürün sayfalarından okundu. Mağaza sayfalarında KDV'nin dahil olduğu yazmıyor; sepette kontrol edilmeli.
+Fiyat ve stoklar 25 Aralık 2026'da ürün sayfalarından okundu. Mağaza sayfalarında KDV'nin dahil olduğu yazmıyor; sepette kontrol edilmeli (hariç çıkarsa ~900 TL eklenir, bütçeye yine sığar).
 
 **voltaj.net** (1.900 TL üstü kargo ücretsiz):
 
 | # | Parça | Adet | Birim (TL) | Toplam (TL) | Not |
 |---|---|---|---|---|---|
 | 1 | [N20 6 V 300 rpm redüktörlü motor (stall 350 mA, ~25 mm, 3 mm D mil)](https://www.voltaj.net/n20-300rpm-6v-dc-mikro-metal-reduktorlu-motor-pmu861) | 6 | 219,31 | 1.315,86 | 4 takılı, 2 yedek; mil boyu ve gövde eni sayfada yok |
-| 2 | [N20 tekerlek](https://www.voltaj.net/n20-tekerlek) | 4 | 36,20 | 144,80 | **Ölçü sayfada yok, önce sorulacak** (43 × 19 mm bekleniyor) |
+| 2 | [N20 tekerlek](https://www.voltaj.net/n20-tekerlek) | 4 | 36,20 | 144,80 | Fotoğrafta D delikli N20 tekeri; ölçü sayfada yok (~43 × 18-19 mm bekleniyor), gelince ölçülecek |
 | 3 | [ESP32 DevKit, WROOM-32, 38 pin (~56 × 28 mm)](https://www.voltaj.net/esp32-nodemcu-cp2102-38-pin-wifi-bluetooth-gelistirme-karti) | 2 | 383,48 | 766,96 | 1 yedek; stok 5 |
 | 4 | [TB6612FNG çift motor sürücü](https://www.voltaj.net/tb6612fng-cift-dc-motor-surucu-modulu-pmu4589) | 2 | 131,60 | 263,20 | 1 yedek |
 | 5 | [HC-SR04 ultrasonik sensör](https://www.voltaj.net/hc-sr04-arduino-ultrasonik-mesafe-sensoru-pmu182) | 4 | 61,75 | 247,00 | 2 yedek; 5 V, Echo'ya gerilim bölücü |
 | 6 | [MPU6050 (GY-521)](https://www.voltaj.net/mpu6050-gyro-jiroskop-modul-arduino-uyumlu-gy-521-pmu189) | 2 | 167,07 | 334,14 | 1 yedek |
 | 7 | [XTAR VC2 şarj cihazı (iki yuva bağımsız)](https://www.voltaj.net/xtar-vc2-li-ion-18650-pil-sarj-cihazi) | 1 | 901,26 | 901,26 |  |
-| 8 | [2'li 18650 yuvası, kablolu](https://www.voltaj.net/18650-2-li-pil-yuvasi-pmu898) | 2 | 26,75 | 53,50 | 1 yedek; ölçü sayfada çelişkili (75 × 41 × 20 mm bekleniyor), sorulacak |
+| 8 | [2'li 18650 yuvası, kablolu](https://www.voltaj.net/18650-2-li-pil-yuvasi-pmu898) | 2 | 26,75 | 53,50 | 1 yedek; ölçü sayfada çelişkili (~75 × 41 × 20 mm bekleniyor). Gelince multimetreyle seri (7,4 V) olduğu doğrulanacak |
 | 9 | [2S 13 A BMS koruma kartı](https://www.voltaj.net/2s-13a-bms-18650-lityum-pil-sarj-koruma-devresi-pmu1297) | 1 | 76,24 | 76,24 |  |
 | 10 | [Mini360 ayarlı gerilim düşürücü](https://www.voltaj.net/mini360-2a-dc-dc-ayarlanabilir-voltaj-dusurucu-regulator-karti-pmu3456) | 2 | 36,59 | 73,18 | 1 yedek; ESP32'den önce 5,0 V'a ayarla |
 | 11 | [M3 × 35 mm dişi-dişi aralayıcı](https://www.voltaj.net/m3-35mm-metal-disi-disi-aralayici-standoff-metal-distans) | 4 | 17,28 | 69,12 |  |
